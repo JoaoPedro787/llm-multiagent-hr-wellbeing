@@ -1,0 +1,183 @@
+{
+  "fonte": "Codebook do dataset 'DIB dataset and codebook.xlsx' (Majid et al., 2024; repositório junayed-hasan/occupational-stress-ml). Tradução para o português brasileiro feita para esta aplicação.",
+  "nota_inversao": "Itens marcados com (-) têm sentido negativo. No dataset eles já estão com a escala invertida (valor gravado = 6 - resposta). Na avaliação, o funcionário responde na escala natural e a aplicação faz a inversão antes da rede neural.",
+  "escalas": {
+    "concordancia5": {
+      "descricao": "Escala de 5 pontos, de 1 = discordo totalmente a 5 = concordo totalmente",
+      "opcoes": {"1": "Discordo totalmente", "2": "Discordo", "3": "Nem concordo nem discordo", "4": "Concordo", "5": "Concordo totalmente"}
+    },
+    "frequencia5": {
+      "descricao": "Escala de 5 pontos, de 1 = nunca a 5 = sempre",
+      "opcoes": {"1": "Nunca", "2": "Raramente", "3": "Às vezes", "4": "Frequentemente", "5": "Sempre"}
+    },
+    "frequencia4": {
+      "descricao": "Escala de 4 pontos, de 1 = sim, com frequência a 4 = não, nunca",
+      "opcoes": {"1": "Sim, com frequência", "2": "2", "3": "3", "4": "Não, nunca"}
+    },
+    "certeza4": {
+      "descricao": "Escala de 4 pontos, de 1 = sim, certamente a 4 = não, de forma alguma",
+      "opcoes": {"1": "Sim, certamente", "2": "2", "3": "3", "4": "Não, de forma alguma"}
+    }
+  },
+  "grupos": [
+    {
+      "codigo": "OS",
+      "bloco": "rotulo",
+      "titulo": "Estresse ocupacional (OS1–OS41)",
+      "temas": [
+        {"tema": "Demandas", "escala": "frequencia5", "itens": [
+          {"id": "OS1", "texto": "Diferentes grupos no trabalho me fazem exigências difíceis de conciliar.", "invertido": true},
+          {"id": "OS2", "texto": "Tenho prazos impossíveis de cumprir.", "invertido": true},
+          {"id": "OS3", "texto": "Tenho de trabalhar com muita intensidade.", "invertido": true},
+          {"id": "OS4", "texto": "Tenho de deixar algumas tarefas de lado porque tenho coisas demais para fazer.", "invertido": true},
+          {"id": "OS5", "texto": "Não consigo fazer pausas suficientes.", "invertido": true},
+          {"id": "OS6", "texto": "Sou pressionado a trabalhar por longas horas.", "invertido": true},
+          {"id": "OS7", "texto": "Tenho de trabalhar muito rápido.", "invertido": true},
+          {"id": "OS8", "texto": "Tenho pressões de tempo irrealistas.", "invertido": true}
+        ]},
+        {"tema": "Controle", "escala": "frequencia5", "itens": [
+          {"id": "OS9", "texto": "Posso decidir quando fazer uma pausa.", "invertido": false},
+          {"id": "OS10", "texto": "Tenho voz sobre o ritmo do meu trabalho.", "invertido": false},
+          {"id": "OS11", "texto": "Posso escolher como faço o meu trabalho.", "invertido": false},
+          {"id": "OS12", "texto": "Posso escolher o que faço no trabalho.", "invertido": false},
+          {"id": "OS13", "texto": "Tenho alguma influência sobre a forma como trabalho.", "invertido": false},
+          {"id": "OS14", "texto": "Meu horário de trabalho pode ser flexível.", "invertido": false}
+        ]},
+        {"tema": "Apoio da chefia", "escala": "frequencia5", "itens": [
+          {"id": "OS15", "texto": "Recebo um retorno (feedback) de apoio sobre o trabalho que faço.", "invertido": false},
+          {"id": "OS16", "texto": "Posso contar com meu gestor direto para me ajudar com um problema de trabalho.", "invertido": false},
+          {"id": "OS17", "texto": "Posso conversar com meu gestor direto sobre algo do trabalho que me chateou ou incomodou.", "invertido": false},
+          {"id": "OS18", "texto": "Recebo apoio quando o trabalho é emocionalmente exigente.", "invertido": false},
+          {"id": "OS19", "texto": "Meu gestor direto me incentiva no trabalho.", "invertido": false}
+        ]},
+        {"tema": "Apoio dos colegas", "escala": "frequencia5", "itens": [
+          {"id": "OS20", "texto": "Se o trabalho ficar difícil, meus colegas me ajudam.", "invertido": false},
+          {"id": "OS21", "texto": "Recebo dos colegas a ajuda e o apoio de que preciso.", "invertido": false},
+          {"id": "OS22", "texto": "Recebo dos colegas o respeito que mereço no trabalho.", "invertido": false},
+          {"id": "OS23", "texto": "Meus colegas estão dispostos a ouvir meus problemas relacionados ao trabalho.", "invertido": false}
+        ]},
+        {"tema": "Papel", "escala": "frequencia5", "itens": [
+          {"id": "OS24", "texto": "Sei com clareza o que se espera de mim no trabalho.", "invertido": false},
+          {"id": "OS25", "texto": "Sei como proceder para realizar o meu trabalho.", "invertido": false},
+          {"id": "OS26", "texto": "Tenho clareza sobre quais são meus deveres e responsabilidades.", "invertido": false},
+          {"id": "OS27", "texto": "Tenho clareza sobre as metas e os objetivos do meu departamento.", "invertido": false},
+          {"id": "OS28", "texto": "Entendo como meu trabalho se encaixa no objetivo geral da organização.", "invertido": false}
+        ]},
+        {"tema": "Mudanças", "escala": "frequencia5", "itens": [
+          {"id": "OS29", "texto": "Tenho oportunidades suficientes para questionar os gestores sobre mudanças no trabalho.", "invertido": false},
+          {"id": "OS30", "texto": "Os funcionários são sempre consultados sobre mudanças no trabalho.", "invertido": false},
+          {"id": "OS31", "texto": "Quando há mudanças no trabalho, tenho clareza de como elas funcionarão na prática.", "invertido": false}
+        ]},
+        {"tema": "Relacionamentos", "escala": "frequencia5", "itens": [
+          {"id": "OS32", "texto": "Sou alvo de assédio pessoal, na forma de palavras ou comportamentos ofensivos.", "invertido": true},
+          {"id": "OS33", "texto": "Há atrito ou raiva entre colegas.", "invertido": true},
+          {"id": "OS34", "texto": "Sofro intimidação (bullying) no trabalho.", "invertido": true},
+          {"id": "OS35", "texto": "As relações no trabalho são tensas.", "invertido": true}
+        ]},
+        {"tema": "Conflito trabalho-família", "escala": "frequencia4", "itens": [
+          {"id": "OS36", "texto": "Você sente com frequência um conflito entre o trabalho e a vida pessoal, a ponto de querer estar nos dois lugares ao mesmo tempo?", "invertido": false}
+        ]},
+        {"tema": "Conflito trabalho-família (energia e tempo)", "escala": "certeza4", "itens": [
+          {"id": "OS37", "texto": "Você sente que o trabalho consome tanto da sua energia que isso afeta negativamente sua vida pessoal?", "invertido": false},
+          {"id": "OS38", "texto": "Você sente que o trabalho ocupa tanto do seu tempo que isso afeta negativamente sua vida pessoal?", "invertido": false},
+          {"id": "OS39", "texto": "Seus amigos ou familiares dizem que você trabalha demais?", "invertido": false}
+        ]},
+        {"tema": "Conflito família-trabalho", "escala": "certeza4", "itens": [
+          {"id": "OS40", "texto": "Você sente que sua vida pessoal consome tanto da sua energia que isso afeta negativamente seu trabalho?", "invertido": false},
+          {"id": "OS41", "texto": "Você sente que sua vida pessoal ocupa tanto do seu tempo que isso afeta negativamente seu trabalho?", "invertido": false}
+        ]}
+      ]
+    },
+    {
+      "codigo": "JS",
+      "bloco": "entrada",
+      "titulo": "Satisfação no trabalho (JS1–JS36)",
+      "temas": [
+        {"tema": "Remuneração", "escala": "concordancia5", "itens": [
+          {"id": "JS1", "texto": "Sinto que recebo um valor justo pelo trabalho que faço.", "invertido": false},
+          {"id": "JS2", "texto": "Os aumentos salariais são poucos e muito espaçados.", "invertido": true},
+          {"id": "JS3", "texto": "Sinto-me desvalorizado pela organização quando penso no que me pagam.", "invertido": true},
+          {"id": "JS4", "texto": "Estou satisfeito com minhas chances de aumento salarial.", "invertido": false}
+        ]},
+        {"tema": "Promoção", "escala": "concordancia5", "itens": [
+          {"id": "JS5", "texto": "Há realmente muito pouca chance de promoção no meu trabalho.", "invertido": true},
+          {"id": "JS6", "texto": "Quem tem bom desempenho no trabalho tem chances justas de ser promovido.", "invertido": false},
+          {"id": "JS7", "texto": "Aqui as pessoas progridem tão rápido quanto em outros lugares.", "invertido": false},
+          {"id": "JS8", "texto": "Estou satisfeito com minhas chances de promoção.", "invertido": false}
+        ]},
+        {"tema": "Supervisão", "escala": "concordancia5", "itens": [
+          {"id": "JS9", "texto": "Meu supervisor é bastante competente no que faz.", "invertido": false},
+          {"id": "JS10", "texto": "Meu supervisor é injusto comigo.", "invertido": true},
+          {"id": "JS11", "texto": "Meu supervisor demonstra pouco interesse pelos sentimentos dos subordinados.", "invertido": true},
+          {"id": "JS12", "texto": "Gosto do meu supervisor.", "invertido": false}
+        ]},
+        {"tema": "Benefícios", "escala": "concordancia5", "itens": [
+          {"id": "JS13", "texto": "Não estou satisfeito com os benefícios que recebo.", "invertido": true},
+          {"id": "JS14", "texto": "Os benefícios que recebemos são tão bons quanto os da maioria das outras organizações.", "invertido": false},
+          {"id": "JS15", "texto": "O pacote de benefícios que temos é justo.", "invertido": false},
+          {"id": "JS16", "texto": "Há benefícios que não temos e que deveríamos ter.", "invertido": true}
+        ]},
+        {"tema": "Recompensas", "escala": "concordancia5", "itens": [
+          {"id": "JS17", "texto": "Quando faço um bom trabalho, recebo o reconhecimento que deveria receber.", "invertido": false},
+          {"id": "JS18", "texto": "Não sinto que o trabalho que faço seja valorizado.", "invertido": true},
+          {"id": "JS19", "texto": "Há poucas recompensas para quem trabalha aqui.", "invertido": true},
+          {"id": "JS20", "texto": "Não sinto que meus esforços sejam recompensados como deveriam.", "invertido": true}
+        ]},
+        {"tema": "Procedimentos e carga de trabalho", "escala": "concordancia5", "itens": [
+          {"id": "JS21", "texto": "Muitas de nossas regras e procedimentos dificultam fazer um bom trabalho.", "invertido": true},
+          {"id": "JS22", "texto": "Meus esforços para fazer um bom trabalho raramente são bloqueados pela burocracia.", "invertido": false},
+          {"id": "JS23", "texto": "Tenho trabalho demais para fazer.", "invertido": true},
+          {"id": "JS24", "texto": "Tenho papelada demais.", "invertido": true}
+        ]},
+        {"tema": "Colegas de trabalho", "escala": "concordancia5", "itens": [
+          {"id": "JS25", "texto": "Gosto das pessoas com quem trabalho.", "invertido": false},
+          {"id": "JS26", "texto": "Sinto que preciso trabalhar mais por causa da incompetência das pessoas com quem trabalho.", "invertido": true},
+          {"id": "JS27", "texto": "Aprecio a convivência com meus colegas de trabalho.", "invertido": false},
+          {"id": "JS28", "texto": "Há discussões e brigas demais no trabalho.", "invertido": true}
+        ]},
+        {"tema": "Natureza do trabalho", "escala": "concordancia5", "itens": [
+          {"id": "JS29", "texto": "Às vezes sinto que meu trabalho não tem sentido.", "invertido": true},
+          {"id": "JS30", "texto": "Gosto das coisas que faço no trabalho.", "invertido": false},
+          {"id": "JS31", "texto": "Sinto orgulho em fazer o meu trabalho.", "invertido": false},
+          {"id": "JS32", "texto": "Meu trabalho é agradável.", "invertido": false}
+        ]},
+        {"tema": "Comunicação", "escala": "concordancia5", "itens": [
+          {"id": "JS33", "texto": "A comunicação parece boa nesta organização.", "invertido": false},
+          {"id": "JS34", "texto": "Os objetivos desta organização não são claros para mim.", "invertido": true},
+          {"id": "JS35", "texto": "Muitas vezes sinto que não sei o que está acontecendo na organização.", "invertido": true},
+          {"id": "JS36", "texto": "As tarefas de trabalho não são totalmente explicadas.", "invertido": true}
+        ]}
+      ]
+    },
+    {
+      "codigo": "JP",
+      "bloco": "entrada",
+      "titulo": "Desempenho no trabalho (JP1–JP6)",
+      "temas": [
+        {"tema": "Conclusão do trabalho", "escala": "concordancia5", "itens": [
+          {"id": "JP1", "texto": "Consigo concluir minhas tarefas apesar dos meus problemas de fertilidade.", "invertido": false},
+          {"id": "JP2", "texto": "Consigo me concentrar em atingir minhas metas no trabalho mesmo com meu problema de fertilidade.", "invertido": false},
+          {"id": "JP3", "texto": "Sinto-me com energia para concluir meu trabalho mesmo com meu problema de fertilidade.", "invertido": false}
+        ]},
+        {"tema": "Evitar distrações", "escala": "concordancia5", "itens": [
+          {"id": "JP4", "texto": "Tenho dificuldade em lidar com o estresse do trabalho por causa do meu problema de fertilidade.", "invertido": true},
+          {"id": "JP5", "texto": "Meu problema de fertilidade me impede de aproveitar meu trabalho.", "invertido": true},
+          {"id": "JP6", "texto": "Desisto de tentar concluir certas tarefas por causa do meu problema de fertilidade.", "invertido": true}
+        ]}
+      ]
+    }
+  ],
+  "variaveis_codificadas": [
+    {"id": "Household income", "titulo": "Renda familiar mensal", "opcoes": {
+      "1": "Menos de RM2.500", "2": "RM2.500 – RM3.169", "3": "RM3.170 – RM3.969", "4": "RM3.970 – RM4.849",
+      "5": "RM4.850 – RM5.879", "6": "RM5.880 – RM7.099", "7": "RM7.110 – RM8.699", "8": "RM8.700 – RM10.959",
+      "9": "RM10.960 – RM15.039", "10": "RM15.040 ou mais"}},
+    {"id": "Educational level", "titulo": "Escolaridade", "opcoes": {
+      "1": "Sem escolaridade", "2": "Não concluiu o ensino primário", "3": "Concluiu o Standard 6 (fim do primário malaio)",
+      "4": "Concluiu o Form 3 (fim do ensino secundário inferior)", "5": "Concluiu o Form 5 (fim do ensino secundário)",
+      "6": "Concluiu o Form 6, certificado ou diploma", "7": "Bacharelado (graduação)", "8": "Mestrado", "9": "Doutorado"}},
+    {"id": "Sperm quality", "titulo": "Qualidade do esperma (laudo clínico)", "opcoes": {
+      "1": "Normal", "2": "Oligozoospermia", "3": "Astenozoospermia", "4": "Teratozoospermia",
+      "5": "Oligoastenozoospermia", "6": "Astenoteratozoospermia", "7": "Oligoastenoteratozoospermia", "8": "Azoospermia"}}
+  ]
+}

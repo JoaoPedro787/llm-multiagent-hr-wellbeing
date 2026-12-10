@@ -1,0 +1,231 @@
+{
+  "nome": "SinergIA - Testes de Estresse",
+  "versao_modelo": "mlp-39-8-1-v1",
+  "hash_pesos_sha256": "c50024d0775cd7fe063b52704b4d48c9171203f778c7a0bd1657a30a149362fa",
+  "arquitetura": {
+    "entradas": 39,
+    "oculta": 8,
+    "ativacao_oculta": "ReLU",
+    "saida": 1,
+    "ativacao_saida": "sigmoid",
+    "parametros": 329,
+    "regularizacao": "L2 = 0,03 nos pesos; dropout 0,3 no treino",
+    "otimizador": "Adam (lr = 0,01), lote completo, 600 épocas",
+    "perda": "Binary Cross-Entropy com peso de classe"
+  },
+  "rotulo": "Soma de OS1–OS41 normalizada (Min-Max); < 0,5 = Estresse, ≥ 0,5 = Sem estresse",
+  "dados": {
+    "pessoas": 309,
+    "estresse": 105,
+    "sem_estresse": 204,
+    "treino": 247,
+    "teste": 62
+  },
+  "importancia_permutacao": {
+    "JS23": 0.0084,
+    "JS32": 0.0071,
+    "JS24": 0.0048,
+    "JS35": 0.0046,
+    "JS30": 0.0033,
+    "JS31": 0.0017,
+    "JS33": 0.0015,
+    "JP6": 0.001,
+    "JS36": 0.0006,
+    "JS5": 0.0003,
+    "Educational level": 0.0,
+    "JS1": 0.0,
+    "JS29": -0.0001,
+    "JS20": -0.0002,
+    "JS25": -0.0004,
+    "JP5": -0.0005,
+    "Household income": -0.0006,
+    "JS16": -0.0007,
+    "JS6": -0.0007,
+    "JS12": -0.0008,
+    "JS11": -0.0017,
+    "JS19": -0.0018,
+    "JS4": -0.0019,
+    "JP4": -0.0019,
+    "JS28": -0.0019,
+    "JS3": -0.0021,
+    "JS22": -0.0021,
+    "JS2": -0.0022,
+    "JS18": -0.0024,
+    "JS21": -0.0025,
+    "JS26": -0.0035,
+    "JS13": -0.0037,
+    "JS14": -0.0039,
+    "Sperm quality": -0.0048,
+    "JS17": -0.0049,
+    "JS15": -0.0051,
+    "JS10": -0.0055,
+    "JS8": -0.0058,
+    "JS7": -0.0064
+  },
+  "ordem_importancia": [
+    "JS23",
+    "JS32",
+    "JS24",
+    "JS35",
+    "JS30",
+    "JS31",
+    "JS33",
+    "JP6",
+    "JS36",
+    "JS5",
+    "Educational level",
+    "JS1",
+    "JS29",
+    "JS20",
+    "JS25",
+    "JP5",
+    "Household income",
+    "JS16",
+    "JS6",
+    "JS12",
+    "JS11",
+    "JS19",
+    "JS4",
+    "JP4",
+    "JS28",
+    "JS3",
+    "JS22",
+    "JS2",
+    "JS18",
+    "JS21",
+    "JS26",
+    "JS13",
+    "JS14",
+    "Sperm quality",
+    "JS17",
+    "JS15",
+    "JS10",
+    "JS8",
+    "JS7"
+  ],
+  "obrigatorias": [
+    "JS23",
+    "JS32",
+    "JS24",
+    "JS35",
+    "JS30",
+    "JS31",
+    "JS33",
+    "JS36"
+  ],
+  "fixas_sensiveis": [
+    "Sperm quality",
+    "JP4",
+    "JP5",
+    "JP6",
+    "Household income",
+    "Educational level"
+  ],
+  "complementares": [
+    "JS5",
+    "JS1",
+    "JS29",
+    "JS20",
+    "JS25",
+    "JS16",
+    "JS6",
+    "JS12",
+    "JS11",
+    "JS19",
+    "JS4",
+    "JS28",
+    "JS3",
+    "JS22",
+    "JS2",
+    "JS18",
+    "JS21",
+    "JS26",
+    "JS13",
+    "JS14",
+    "JS17",
+    "JS15",
+    "JS10",
+    "JS8",
+    "JS7"
+  ],
+  "metricas_notebook": {
+    "validacao_cruzada_10x3": {
+      "acuracia": [
+        0.787,
+        0.071
+      ],
+      "acuracia_balanceada": [
+        0.794,
+        0.072
+      ],
+      "f1_macro": [
+        0.774,
+        0.072
+      ],
+      "recall_estresse": [
+        0.816,
+        0.121
+      ],
+      "recall_sem_estresse": [
+        0.773,
+        0.094
+      ],
+      "roc_auc": [
+        0.862,
+        0.075
+      ]
+    },
+    "teste_62_pessoas": {
+      "acuracia": 0.758,
+      "acuracia_balanceada": 0.771,
+      "f1_macro": 0.747,
+      "recall_estresse": 0.81,
+      "recall_sem_estresse": 0.732,
+      "roc_auc": 0.865
+    },
+    "comparacao_cnn_5_sementes": {
+      "mlp_acuracia_balanceada": [
+        0.788,
+        0.03
+      ],
+      "cnn_acuracia_balanceada": [
+        0.682,
+        0.044
+      ],
+      "mlp_roc_auc": [
+        0.86,
+        0.039
+      ],
+      "cnn_roc_auc": [
+        0.79,
+        0.063
+      ]
+    }
+  },
+  "metricas_modos_teste": {
+    "completo_39_respostas": {
+      "acuracia": 0.758,
+      "acuracia_balanceada": 0.771,
+      "f1_macro": 0.747,
+      "recall_estresse": 0.81,
+      "recall_sem_estresse": 0.732,
+      "roc_auc": 0.865
+    },
+    "detalhado_33_respostas": {
+      "acuracia": 0.758,
+      "acuracia_balanceada": 0.771,
+      "f1_macro": 0.747,
+      "recall_estresse": 0.81,
+      "recall_sem_estresse": 0.732,
+      "roc_auc": 0.864
+    },
+    "simplificado_8_respostas": {
+      "acuracia": 0.839,
+      "acuracia_balanceada": 0.866,
+      "f1_macro": 0.832,
+      "recall_estresse": 0.952,
+      "recall_sem_estresse": 0.78,
+      "roc_auc": 0.947
+    }
+  }
+}

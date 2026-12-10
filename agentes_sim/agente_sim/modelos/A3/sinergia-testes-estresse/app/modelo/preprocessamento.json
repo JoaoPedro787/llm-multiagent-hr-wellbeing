@@ -1,0 +1,578 @@
+{
+  "features": [
+    "JS36",
+    "JS23",
+    "JS35",
+    "Household income",
+    "JS33",
+    "JS21",
+    "JS17",
+    "JS11",
+    "JS24",
+    "JS26",
+    "JP4",
+    "Sperm quality",
+    "JS5",
+    "JS6",
+    "JS15",
+    "JS4",
+    "JS7",
+    "Educational level",
+    "JS20",
+    "JS14",
+    "JS22",
+    "JS29",
+    "JS10",
+    "JS12",
+    "JS2",
+    "JS28",
+    "JS18",
+    "JS25",
+    "JS8",
+    "JS31",
+    "JS30",
+    "JP6",
+    "JS3",
+    "JS32",
+    "JS16",
+    "JS13",
+    "JS19",
+    "JS1",
+    "JP5"
+  ],
+  "minimo": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    2.0,
+    2.0,
+    1.0,
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "maximo": [
+    5.0,
+    5.0,
+    5.0,
+    10.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    8.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    9.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0
+  ],
+  "arquitetura": [
+    39,
+    8,
+    1
+  ],
+  "ativacao": "relu",
+  "limiar": 0.5,
+  "classes": {
+    "0": "Estresse",
+    "1": "Sem estresse"
+  },
+  "campos": [
+    {
+      "nome": "JS36",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS23",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS35",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "Household income",
+      "pergunta": "",
+      "opcoes": {
+        "1": "Menos de RM2.500",
+        "2": "RM2.501 – RM3.169",
+        "3": "RM3.170 – RM3.969",
+        "4": "RM3.970 – RM4.849",
+        "5": "RM4.850 – RM5.879",
+        "6": "RM5.880 – RM7.099",
+        "7": "RM7.100 – RM8.699",
+        "8": "RM8.700 – RM10.959",
+        "9": "RM10.960 – RM15.039",
+        "10": "RM15.040 ou mais"
+      }
+    },
+    {
+      "nome": "JS33",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS21",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS17",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS11",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS24",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS26",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JP4",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "Sperm quality",
+      "pergunta": "",
+      "opcoes": {
+        "1": "Código 1",
+        "2": "Código 2",
+        "3": "Código 3",
+        "4": "Código 4",
+        "5": "Código 5",
+        "6": "Código 6",
+        "7": "Código 7",
+        "8": "Código 8"
+      }
+    },
+    {
+      "nome": "JS5",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS6",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS15",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS4",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS7",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "Educational level",
+      "pergunta": "",
+      "opcoes": {
+        "2": "Código 2",
+        "3": "Código 3",
+        "4": "Código 4",
+        "5": "Código 5",
+        "6": "Código 6",
+        "7": "Código 7",
+        "8": "Código 8",
+        "9": "Código 9"
+      }
+    },
+    {
+      "nome": "JS20",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS14",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS22",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS29",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS10",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS12",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS2",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS28",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS18",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS25",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS8",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS31",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS30",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JP6",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS3",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS32",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS16",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS13",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS19",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JS1",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    },
+    {
+      "nome": "JP5",
+      "pergunta": "",
+      "opcoes": {
+        "1": "1 – Discordo totalmente",
+        "2": "2 – Discordo",
+        "3": "3 – Neutro",
+        "4": "4 – Concordo",
+        "5": "5 – Concordo totalmente"
+      }
+    }
+  ]
+}

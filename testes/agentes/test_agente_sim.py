@@ -93,7 +93,13 @@ def test_relato_de_epi_abre_solicitacao(agente):
     assert res["eventos"][0]["tipo"] == "solicitacao_epi.aberta"
 
 
-def test_manual_responde_202_e_envia_ao_a0(agente):
+@pytest.fixture
+def legado_a3(monkeypatch):
+    """As ações antigas do A3 moram dentro do A3 novo (A3-sinergia/legado)."""
+    monkeypatch.setattr(modelos, "PASTA", modelos.PASTA / "A3-sinergia" / "legado")
+
+
+def test_manual_responde_202_e_envia_ao_a0(agente, legado_a3):
     c, srv = agente("A3")
     recebidos = []
 
@@ -117,7 +123,7 @@ def test_manual_responde_202_e_envia_ao_a0(agente):
     assert c.get("/saude").json()["tarefas_pendentes"] == 0
 
 
-def test_manual_com_json_editado_invalido(agente):
+def test_manual_com_json_editado_invalido(agente, legado_a3):
     c, srv = agente("A3")
     srv.armazem.set("token", "t")
     c.post("/api/config", json={"modo": "manual"})
@@ -168,7 +174,7 @@ def test_cadastro_e_sinal(agente):
     assert chamadas == ["/agentes/registrar", "/agentes/A2/sinal", "/agentes/A2/sinal"]
 
 
-@pytest.mark.parametrize("agente_nome", ["A1", "A2", "A3"])
+@pytest.mark.parametrize("agente_nome", ["A1", "A2"])
 def test_todos_os_modelos_geram_resultado_valido(agente_nome):
     """Cada variante de cada ação, preenchida com a TAREFA de exemplo, valida no schema sinergia/1."""
     total = 0
@@ -181,7 +187,17 @@ def test_todos_os_modelos_geram_resultado_valido(agente_nome):
     assert total >= 8
 
 
-def test_variantes_minimas_da_especificacao():
+def test_modelos_antigos_do_a3_geram_resultado_valido(legado_a3):
+    antigas = [a for a, v in ACOES.items() if v[0] == "A3" and a != "a3.acompanhar"]
+    total = 0
+    for acao in antigas:
+        for v in modelos.variantes("A3", acao):
+            Resultado.model_validate(modelos.montar_resultado("A3", exemplo(acao), v))
+            total += 1
+    assert len(antigas) == 6 and total >= 8
+
+
+def test_variantes_minimas_da_especificacao(monkeypatch):
     esperado = {
         ("A1", "a1.conversar"): 2, ("A1", "a1.processar_documento"): 4, ("A1", "a1.confirmar"): 4,
         ("A1", "a1.registrar_formulario"): 4, ("A1", "a1.aplicar_decisao_rh"): 3, ("A1", "a1.registrar_baixa_fisica"): 1,
@@ -189,7 +205,9 @@ def test_variantes_minimas_da_especificacao():
         ("A3", "a3.abrir_acompanhamento"): 1, ("A3", "a3.avisar_evento"): 1, ("A3", "a3.verificar_caso"): 2,
         ("A3", "a3.rotina_diaria"): 2, ("A3", "a3.consultar_dados"): 2, ("A3", "a3.consultar_alertas"): 2,
     }
+    padrao = modelos.PASTA
     for (ag, acao), n in esperado.items():
+        monkeypatch.setattr(modelos, "PASTA", padrao / "A3-sinergia" / "legado" if ag == "A3" else padrao)
         proprias = [v for v in modelos.variantes(ag, acao) if not v.startswith("erro_")]
         assert len(proprias) >= n, (acao, proprias)
         assert {"erro_reprocessavel", "erro_nao_reprocessavel"} <= set(modelos.variantes(ag, acao))

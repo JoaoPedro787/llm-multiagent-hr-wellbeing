@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}SinergIA - Testes de Estresse{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='img/icone.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-conteudo">
+    {% if modo_chat %}<span class="marca">{% else %}<a class="marca" href="{{ url_for('avaliacao') }}">{% endif %}
+      <img src="{{ url_for('static', filename='img/icone.svg') }}" alt="" width="34" height="34">
+      <span class="marca-nome">Sinerg<span class="marca-ia">IA</span> <span class="marca-sub">Teste de estresse</span></span>
+    {% if modo_chat %}</span>{% else %}</a>{% endif %}
+    {% if not modo_chat %}<nav class="abas" aria-label="Seções">
+      <a href="{{ url_for('avaliacao') }}" class="{{ 'ativa' if aba == 'avaliacao' }}" {{ 'aria-current=page' if aba == 'avaliacao' }}>Avaliação de estresse</a>
+      <a href="{{ url_for('sobre') }}" class="{{ 'ativa' if aba == 'sobre' }}" {{ 'aria-current=page' if aba == 'sobre' }}>Sobre a aplicação</a>
+    </nav>{% endif %}
+  </div>
+</header>
+<main class="conteudo">
+{% block conteudo %}{% endblock %}
+</main>
+<footer class="rodape">
+  <p>SinergIA - Testes de Estresse · modelo {{ meta.versao_modelo }} · estimativa preditiva, não é diagnóstico clínico.</p>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

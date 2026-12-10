@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} · SinergIA{% endblock %}
+{% block conteudo %}
+<section class="cartao conclusao">
+  <h1>{{ titulo }}</h1>
+  <p>{{ texto }}</p>
+  <div class="acoes"><a class="botao botao-primario" href="{{ url_chat }}">Voltar ao chat</a></div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+# Imagem sinergia2-a3: A3 Acompanhamento (sem LLM). Contexto na raiz do repositório.
+FROM python:3.12-slim
+COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /usr/local/bin/uv
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv \
+    PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 TZ=America/Sao_Paulo \
+    PYTHONPATH=/app/agentes_sim:/app/pacotes:/app/a3/src
+WORKDIR /app
+COPY pyproject.toml uv.lock .python-version README.md ./
+RUN uv sync --frozen --no-dev --extra app --no-install-project
+COPY pacotes pacotes
+COPY agentes_sim/agente_sim/__init__.py agentes_sim/agente_sim/armazem.py agentes_sim/agente_sim/modelos.py \
+     agentes_sim/agente_sim/textos.py agentes_sim/agente_sim/
+COPY agentes_sim/agente_sim/modelos/A3-sinergia a3
+# O lançador instrumenta o app se OBS_* estiver ligado e chama o mesmo uvicorn.
+CMD ["sh", "-c", "exec python -m sinergia_observabilidade.servir --servico a3 --app agente_a3.api:app -- uvicorn agente_a3.api:app --host 0.0.0.0 --port ${PORTA:-8103}"]

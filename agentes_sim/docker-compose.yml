@@ -1,4 +1,4 @@
-# SinergIA 2 — A1-Sinergia e A2-Sinergia, com A3 simulado.
+# SinergIA 2 — A1-Sinergia e A2-Sinergia, com o A3 Acompanhamento.
 # Suba o núcleo antes (ele cria a rede sinergia2-rede).
 name: sinergia2-agentes
 
@@ -122,11 +122,50 @@ services:
       CODIGO_REGISTRO: ""
     network_mode: host
     command: ["python", "-m", "agente_a2.web", "${A2_CONSOLE_PORTA:-8112}"]
+  # A3 Acompanhamento (sem LLM): código em agente_sim/modelos/A3-sinergia.
   agente-a3:
-    <<: *agente
-    environment: { AGENTE: A3, PORTA: "8103", HOST_PUBLICO: agente-a3, TZ: America/Sao_Paulo }
-    ports: ["8103:8103"]
+    image: ${A3_IMAGEM:-sinergia2-a3}
+    build:
+      context: ..
+      dockerfile: agentes_sim/agente_sim/modelos/A3-sinergia/Dockerfile.integracao
+    env_file:
+      - .env
+      - path: ../observabilidade/.env.instrumentacao
+        required: false
+    environment:
+      TZ: America/Sao_Paulo
+      AGENTE: A3
+      PORTA: "8103"
+      HOST_PUBLICO: agente-a3
+      DB_HOST: db
+      DB_NOME: ${DB_NOME:-sinergia}
+      SENHA_PAPEIS: ${SENHA_PAPEIS:-1234}
+      A3_SEGREDO_FORMULARIO: ${A3_SEGREDO_FORMULARIO:-}
+      A3_LEMBRETE_DIAS: ${A3_LEMBRETE_DIAS:-7}
+      A3_RETENCAO_RESULTADO_DIAS: ${A3_RETENCAO_RESULTADO_DIAS:-30}
+      A3_LINK_MINUTOS: ${A3_LINK_MINUTOS:-30}
+      SINERGIA_DATA_REFERENCIA: ${SINERGIA_DATA_REFERENCIA:-}
+    # Só neste computador: quem fala com o A3 pela rede é o A0 e o formulário, por dentro do Docker.
+    ports: ["127.0.0.1:8103:8103"]
+    volumes: [agentes_sim_dados:/dados]
+    networks: [rede]
+    restart: unless-stopped
     healthcheck: *saude
+  # Formulário do teste de estresse (Flask + MLP), aberto no navegador do colaborador.
+  a3-formulario:
+    image: ${A3_FORMULARIO_IMAGEM:-sinergia2-a3-formulario}
+    build: { context: agente_sim/modelos/A3/sinergia-testes-estresse }
+    environment:
+      TZ: America/Sao_Paulo
+      A3_API_URL: http://agente-a3:8103
+      A3_SEGREDO_FORMULARIO: ${A3_SEGREDO_FORMULARIO:-}
+      SINERGIA_URL_PUBLICA: ${SINERGIA_URL_PUBLICA:-}
+    ports: ["${A3_FORMULARIO_PORTA:-8200}:8200"]
+    networks: [rede]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
 
 volumes:
   a1_cadastro:

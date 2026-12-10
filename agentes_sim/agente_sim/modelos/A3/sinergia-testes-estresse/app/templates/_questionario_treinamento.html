@@ -1,0 +1,69 @@
+{% set nomes_papel = {'rotulo': 'Rótulo', 'obrigatoria': 'Prioritária', 'complementar': 'Complementar', 'fixa': 'Referência fixa', 'nao_usada': 'Não utilizada'} %}
+<section class="cabecalho-secao" id="dados-treinamento">
+  <p class="sobretitulo">Dados de treinamento</p>
+  <h2 class="secao-titulo-grande">Questionário de treinamento</h2>
+  <p>Todas as perguntas do questionário usado para desenvolver o modelo, com seus identificadores originais e escalas de resposta. Esta seção é apenas informativa.</p>
+</section>
+
+<section class="cartao">
+  <h2>Como as informações foram usadas no treinamento</h2>
+  <div class="grade-2 interna">
+    <div class="bloco-info rotulo">
+      <h3>Perguntas para o rótulo</h3>
+      <p>As 41 perguntas de estresse ocupacional (OS1–OS41) foram somadas por pessoa e normalizadas entre 0 e 1. Abaixo de 0,5 a pessoa foi rotulada como <strong>estresse</strong>; a partir de 0,5, como <strong>sem estresse</strong>. Essas perguntas <strong>não</strong> entram na rede neural nem são feitas na avaliação.</p>
+    </div>
+    <div class="bloco-info entrada">
+      <h3>Perguntas e variáveis de entrada</h3>
+      <p>A rede aprendeu a reconhecer o rótulo a partir de 39 variáveis selecionadas no estudo: 33 itens de satisfação no trabalho (JS), 3 de desempenho (JP4–JP6) e 3 variáveis codificadas. Os itens JS9, JS27, JS34 e JP1–JP3 não foram selecionados e não são usados.</p>
+    </div>
+  </div>
+  <p class="nota">Itens marcados com <span class="etiqueta invertido">(-)</span> têm sentido negativo e foram invertidos no dataset (valor gravado = 6 − resposta), para que valores altos signifiquem sempre uma situação mais favorável.</p>
+  <div class="legenda">
+    <span class="etiqueta papel-rotulo">Rótulo</span> define o estresse
+    <span class="etiqueta papel-obrigatoria">Prioritária</span> obrigatória na avaliação
+    <span class="etiqueta papel-complementar">Complementar</span> opcional na avaliação
+    <span class="etiqueta papel-fixa">Referência fixa</span> entrada não perguntada
+    <span class="etiqueta papel-nao_usada">Não utilizada</span>
+  </div>
+</section>
+
+{% for grupo in q.grupos %}
+<section class="cartao">
+  <div class="grupo-topo">
+    <h2>{{ grupo.titulo }}</h2>
+    <span class="etiqueta {{ 'papel-rotulo' if grupo.bloco == 'rotulo' else 'papel-obrigatoria' }}">{{ 'Usadas para o rótulo' if grupo.bloco == 'rotulo' else 'Entradas da rede' }}</span>
+  </div>
+  {% for tema in grupo.temas %}
+  <details class="tema" {{ 'open' if loop.first }}>
+    <summary><span>{{ tema.tema }}</span><small>{{ tema.itens | length }} itens · {{ escalas[tema.escala].descricao }}</small></summary>
+    <ul class="itens">
+      {% for item in tema.itens %}
+      {% set p = papel(item.id) %}
+      <li>
+        <span class="item-id">{{ item.id }}</span>
+        <span class="item-texto">{{ item.texto }}{% if item.invertido %} <span class="etiqueta invertido" title="Item de sentido negativo, invertido no dataset">(-)</span>{% endif %}</span>
+        <span class="etiqueta papel-{{ p }}">{{ nomes_papel[p] }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endfor %}
+</section>
+{% endfor %}
+
+<section class="cartao">
+  <div class="grupo-topo">
+    <h2>Variáveis codificadas de entrada</h2>
+    <span class="etiqueta papel-fixa">Referência fixa</span>
+  </div>
+  <p>Estas três entradas da rede são dados pessoais ou de saúde. Na avaliação elas nunca são perguntadas e recebem a média do treinamento.</p>
+  {% for v in codificadas.values() %}
+  <details class="tema">
+    <summary><span>{{ v.id }} — {{ v.titulo }}</span><small>{{ v.opcoes | length }} códigos</small></summary>
+    <ul class="codigos">
+      {% for cod, txt in v.opcoes.items() %}<li><span class="item-id">{{ cod }}</span> {{ txt }}</li>{% endfor %}
+    </ul>
+  </details>
+  {% endfor %}
+  <p class="nota">Fonte: codebook do dataset (Majid et al., 2024). Tradução para o português feita para esta aplicação. Nas escalas de frequência e concordância, o codebook define apenas os extremos; os rótulos intermediários seguem a convenção usual da escala Likert.</p>
+</section>

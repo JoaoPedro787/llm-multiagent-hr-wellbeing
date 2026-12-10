@@ -1,0 +1,18 @@
+# SinergIA - Testes de Estresse — serviço independente (não altera outros serviços do SinergIA)
+name: sinergia-testes-estresse
+
+services:
+  sinergia-testes-estresse:
+    build: .
+    image: sinergia/testes-estresse:1.0.0
+    container_name: sinergia-testes-estresse
+    ports:
+      - "${SINERGIA_ESTRESSE_PORTA:-8200}:8200"
+    environment:
+      TZ: America/Sao_Paulo
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true

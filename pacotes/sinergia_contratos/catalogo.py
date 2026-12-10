@@ -37,6 +37,9 @@ ACOES: dict[str, tuple[str, str, dict]] = {
     "a3.consultar_dados": ("A3", "Pergunta de dados do chat do RH (SQL nas visões de relatório)",
                            {"pergunta": "Qual o absenteísmo do mês?", "perfil": "RH"}),
     "a3.consultar_alertas": ("A3", "Lista alertas para o chat do RH", {"perfil": "RH", "filtros": {}}),
+    "a3.acompanhar": ("A3", "Acompanhamento do colaborador: teste de estresse, retorno, contato humano e consulta",
+                      {"id_evento": "00000000-0000-4000-8000-000000000001", "intencao": "estresse_relatado", "id_colaborador": 1,
+                       "id_conversa": 1, "ocorrido_em": "2026-12-10T15:13:00-03:00", "dados": {}}),
 }
 
 EVENTOS = [

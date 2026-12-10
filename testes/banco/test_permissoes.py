@@ -34,6 +34,14 @@ CASOS = [
     ("a0_orquestrador", "UPDATE apoio.alerta SET status = status WHERE false", False),
     ("a0_orquestrador", "CREATE TABLE langgraph.teste_permissao (x int)", True),
     ("a0_orquestrador", "CREATE TABLE orquestracao.teste_permissao (x int)", False),
+    # ---- acompanhamento (A3): o resultado do teste é só do A3
+    ("a3_apoio", "INSERT INTO apoio.a3_oferta_teste SELECT * FROM apoio.a3_oferta_teste WHERE false", True),
+    ("a3_apoio", "DELETE FROM apoio.a3_transicao WHERE false", False),
+    ("a0_orquestrador", "SELECT classificacao FROM apoio.a3_oferta_teste WHERE false", False),
+    ("a0_orquestrador", "SELECT 1 FROM apoio.a3_consulta WHERE false", False),
+    ("a1_recepcao", "SELECT 1 FROM apoio.a3_oferta_teste WHERE false", False),
+    ("a2_bem_estar", "SELECT 1 FROM apoio.a3_oferta_teste WHERE false", False),
+    ("a2_bem_estar", "SELECT 1 FROM apoio.a3_consulta WHERE false", False),
     # ---- a1_recepcao
     ("a1_recepcao", "INSERT INTO afastamento.atestado SELECT * FROM afastamento.atestado WHERE false", True),
     ("a1_recepcao", "UPDATE afastamento.atestado SET dias = dias WHERE false", True),

@@ -1,0 +1,18 @@
+{
+  "status": "ERRO",
+  "estado_proposto": null,
+  "payload": {},
+  "saidas": [],
+  "eventos": [],
+  "decisao": {
+    "motivo": "Agente simulado: erro simulado",
+    "usou_llm": false,
+    "confianca": 1.0,
+    "modelo": null
+  },
+  "erro": {
+    "codigo": "DADOS_INVALIDOS",
+    "mensagem": "Não é possível processar esta tarefa.",
+    "reprocessavel": false
+  }
+}

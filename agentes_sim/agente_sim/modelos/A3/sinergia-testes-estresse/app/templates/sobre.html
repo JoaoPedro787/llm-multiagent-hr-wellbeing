@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% set cv = meta.metricas_notebook.validacao_cruzada_10x3 %}
+{% set modos = meta.metricas_modos_teste %}
+{% macro pct(v) %}{{ (v * 100) | br(1) }}%{% endmacro %}
+{% block titulo %}Sobre a aplicação · SinergIA{% endblock %}
+{% block conteudo %}
+<section class="hero">
+  <p class="sobretitulo">Bem-estar ocupacional</p>
+  <h1>SinergIA - Testes de Estresse</h1>
+  <p class="hero-texto">Uma rede neural artificial estima, a partir de respostas sobre o contexto de trabalho, se o perfil do funcionário segue um padrão associado ao estresse ocupacional.</p>
+  <div class="hero-acoes">
+    <a class="botao botao-primario" href="{{ url_for('avaliacao') }}">Iniciar avaliação</a>
+    <a class="botao botao-secundario" href="#dados-treinamento">Ver dados de treinamento</a>
+  </div>
+</section>
+
+<nav class="sumario" aria-label="Nesta página">
+  <a href="#alcance">Alcance</a>
+  <a href="#como-funciona">Como funciona</a>
+  <a href="#metodologia">Metodologia e arquitetura</a>
+  <a href="#variaveis">Variáveis</a>
+  <a href="#desempenho">Desempenho</a>
+  <a href="#limitacoes">Limitações</a>
+  <a href="#dados-treinamento">Dados de treinamento</a>
+</nav>
+
+<section class="cartao destaque" id="alcance">
+  <h2>Alcance da aplicação</h2>
+  <p>Esta aplicação permite estimar a presença de estresse ocupacional em funcionários a partir de informações relacionadas ao seu contexto profissional, à satisfação no trabalho e ao desempenho, sem a necessidade de utilizar equipamentos de monitoramento fisiológico, sensores ou perguntas diretamente relacionadas à medição do estresse.</p>
+  <p>A avaliação é realizada por meio de uma rede neural artificial previamente treinada, capaz de identificar padrões associados ao estresse ocupacional.</p>
+  <p class="aviso-forte">O resultado constitui uma estimativa preditiva e não um diagnóstico clínico.</p>
+</section>
+
+<section id="como-funciona">
+  <h2 class="secao-titulo">Como funciona</h2>
+  <ol class="passos">
+    <li><span class="passo-num">1</span><div><strong>Respostas</strong><p>O funcionário responde a 8 perguntas prioritárias sobre o trabalho e, se quiser, a até 25 complementares.</p></div></li>
+    <li><span class="passo-num">2</span><div><strong>Preparação</strong><p>Itens de sentido negativo são invertidos; o que não foi respondido recebe a média do treinamento; tudo é normalizado (0 a 1).</p></div></li>
+    <li><span class="passo-num">3</span><div><strong>Rede neural</strong><p>A MLP combina as 39 entradas em 8 neurônios e calcula a probabilidade de cada padrão.</p></div></li>
+    <li><span class="passo-num">4</span><div><strong>Resultado</strong><p>Classificação, escores de estresse e de ausência de estresse, e os dados prontos para integração.</p></div></li>
+  </ol>
+</section>
+
+<section class="grade-2" id="metodologia">
+  <article class="cartao">
+    <h2>Metodologia</h2>
+    <ul class="lista">
+      <li><strong>Dados:</strong> questionário respondido por {{ meta.dados.pessoas }} trabalhadores (Majid et al., 2024), base do estudo de Hasan et al. (2025, PLOS ONE).</li>
+      <li><strong>Rótulo:</strong> as 41 perguntas de estresse (OS1–OS41) foram somadas e normalizadas; abaixo de 0,5 = estresse ({{ meta.dados.estresse }} pessoas), a partir de 0,5 = sem estresse ({{ meta.dados.sem_estresse }}).</li>
+      <li><strong>Entradas:</strong> as perguntas de estresse <em>não</em> entram na rede; ela aprende a partir de satisfação no trabalho, desempenho e dados sociodemográficos.</li>
+      <li><strong>Treinamento:</strong> {{ meta.dados.treino }} pessoas para treino e {{ meta.dados.teste }} para teste; arquitetura escolhida por validação cruzada.</li>
+    </ul>
+  </article>
+  <article class="cartao">
+    <h2>Arquitetura da rede neural MLP</h2>
+    <svg class="diagrama" viewBox="0 0 420 232" role="img" aria-label="Rede MLP com 39 entradas, 8 neurônios ocultos e 1 saída">
+      <g class="diag-linhas">
+        {% for i in range(7) %}{% for j in range(8) %}<line x1="70" y1="{{ 30 + i * 25 }}" x2="210" y2="{{ 18 + j * 25 }}"/>{% endfor %}{% endfor %}
+        {% for j in range(8) %}<line x1="210" y1="{{ 18 + j * 25 }}" x2="340" y2="105"/>{% endfor %}
+      </g>
+      {% for i in range(7) %}<circle class="no-entrada" cx="70" cy="{{ 30 + i * 25 }}" r="8"/>{% endfor %}
+      {% for j in range(8) %}<circle class="no-oculto" cx="210" cy="{{ 18 + j * 25 }}" r="9"/>{% endfor %}
+      <circle class="no-saida" cx="340" cy="105" r="13"/>
+      <text x="70" y="226" class="diag-rotulo">39 entradas</text>
+      <text x="210" y="226" class="diag-rotulo">8 neurônios · ReLU</text>
+      <text x="340" y="135" class="diag-rotulo">1 saída</text>
+      <text x="340" y="150" class="diag-rotulo">sigmoid</text>
+    </svg>
+    <ul class="lista compacta">
+      <li>{{ meta.arquitetura.parametros }} parâmetros treináveis.</li>
+      <li>{{ meta.arquitetura.regularizacao }}.</li>
+      <li>{{ meta.arquitetura.otimizador }}; {{ meta.arquitetura.perda | lower }}.</li>
+    </ul>
+  </article>
+</section>
+
+<section class="cartao" id="variaveis">
+  <h2>Variáveis</h2>
+  <div class="numeros">
+    <div class="numero"><span>39</span><p>entradas da rede, sempre na mesma ordem</p></div>
+    <div class="numero verde"><span>{{ meta.obrigatorias | length }}</span><p>perguntas prioritárias (obrigatórias)</p></div>
+    <div class="numero"><span>{{ meta.complementares | length }}</span><p>perguntas complementares (opcionais)</p></div>
+    <div class="numero cinza"><span>{{ meta.fixas_sensiveis | length }}</span><p>variáveis sensíveis com valor de referência fixo</p></div>
+  </div>
+  <p class="nota">As 39 entradas são 33 itens de satisfação no trabalho (JS), 3 de desempenho (JP4–JP6), renda familiar, escolaridade e qualidade do esperma. As 6 sensíveis — qualidade do esperma, JP4, JP5, JP6 (que tratam de problemas de fertilidade), renda e escolaridade — nunca são perguntadas: recebem a média do treinamento.</p>
+</section>
+
+<section class="cartao" id="desempenho">
+  <h2>Desempenho obtido no estudo</h2>
+  <p>Validação cruzada estratificada 10 × 3 (30 rodadas com as {{ meta.dados.pessoas }} pessoas), com as 39 respostas reais:</p>
+  <div class="barras">
+    {% for nome, chave in [('Acurácia', 'acuracia'), ('Acurácia balanceada', 'acuracia_balanceada'), ('F1 macro', 'f1_macro'), ('Recall de estresse', 'recall_estresse'), ('Recall de ausência de estresse', 'recall_sem_estresse'), ('ROC-AUC', 'roc_auc')] %}
+    <div class="barra-linha">
+      <span class="barra-nome">{{ nome }}</span>
+      <span class="barra-trilho"><span class="barra-valor w{{ (cv[chave][0] * 100) | round | int }}"></span></span>
+      <span class="barra-num">{{ cv[chave][0] | br(2) }} <small>± {{ cv[chave][1] | br(2) }}</small></span>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="nota">Recall de estresse = proporção das pessoas com estresse que a rede identificou. Na comparação feita no estudo, a MLP superou a rede convolucional 1D original (acurácia balanceada {{ meta.metricas_notebook.comparacao_cnn_5_sementes.mlp_acuracia_balanceada[0] | br(2) }} contra {{ meta.metricas_notebook.comparacao_cnn_5_sementes.cnn_acuracia_balanceada[0] | br(2) }}) com {{ meta.arquitetura.parametros }} parâmetros em vez de 911.873.</p>
+</section>
+
+<section class="cartao">
+  <h2>Modos de avaliação no conjunto de teste</h2>
+  <div class="tabela-rolagem">
+  <table class="tabela">
+    <thead><tr><th>Modo</th><th>Respostas reais</th><th>Acurácia</th><th>Acurácia balanceada</th><th>Recall de estresse</th><th>ROC-AUC</th></tr></thead>
+    <tbody>
+      <tr><td>Modelo completo</td><td>39</td><td>{{ pct(modos.completo_39_respostas.acuracia) }}</td><td>{{ pct(modos.completo_39_respostas.acuracia_balanceada) }}</td><td>{{ pct(modos.completo_39_respostas.recall_estresse) }}</td><td>{{ modos.completo_39_respostas.roc_auc | br(3) }}</td></tr>
+      <tr><td>Detalhado</td><td>33</td><td>{{ pct(modos.detalhado_33_respostas.acuracia) }}</td><td>{{ pct(modos.detalhado_33_respostas.acuracia_balanceada) }}</td><td>{{ pct(modos.detalhado_33_respostas.recall_estresse) }}</td><td>{{ modos.detalhado_33_respostas.roc_auc | br(3) }}</td></tr>
+      <tr><td>Simplificado</td><td>8</td><td>{{ pct(modos.simplificado_8_respostas.acuracia) }}*</td><td>{{ pct(modos.simplificado_8_respostas.acuracia_balanceada) }}*</td><td>{{ pct(modos.simplificado_8_respostas.recall_estresse) }}*</td><td>{{ modos.simplificado_8_respostas.roc_auc | br(3) }}*</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="nota">Medição feita com a rede já treinada, nas mesmas {{ meta.dados.teste }} pessoas de teste, preenchendo com médias do treinamento as variáveis não respondidas. O modo detalhado equivale ao modelo completo: as 6 variáveis fixas praticamente não influenciam a previsão.</p>
+  <p class="nota alerta">* Valores otimistas: as 8 perguntas prioritárias foram escolhidas pela importância medida nessas mesmas {{ meta.dados.teste }} pessoas. O desempenho do modo simplificado não deve ser considerado equivalente — nem superior — ao do modelo avaliado no estudo.</p>
+</section>
+
+<section class="cartao" id="limitacoes">
+  <h2>Limitações</h2>
+  <ul class="lista">
+    <li><strong>População específica:</strong> o modelo foi treinado com {{ meta.dados.pessoas }} homens adultos na Malásia, em acompanhamento de fertilidade. Os resultados podem não se generalizar a outras populações de trabalhadores.</li>
+    <li><strong>Amostra pequena:</strong> o teste tem {{ meta.dados.teste }} pessoas; cada pessoa vale cerca de 1,6 ponto de acurácia, e as métricas têm desvio padrão próximo de 7 pontos.</li>
+    <li><strong>Rótulo derivado:</strong> “estresse” significa escore de estresse ocupacional abaixo do ponto médio da escala do próprio questionário, não um diagnóstico clínico.</li>
+    <li><strong>Autorrelato:</strong> as respostas dependem da percepção e da sinceridade de quem responde.</li>
+    <li><strong>Valores de referência:</strong> as variáveis não respondidas recebem médias do treinamento, o que aproxima o perfil da pessoa ao perfil médio da amostra.</li>
+    <li><strong>Uso adequado:</strong> ferramenta de triagem para apoiar ações de bem-estar; não deve fundamentar decisões individuais sobre o funcionário.</li>
+  </ul>
+</section>
+
+{% include "_questionario_treinamento.html" %}
+{% endblock %}
