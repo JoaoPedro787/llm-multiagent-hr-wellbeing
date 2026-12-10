@@ -153,6 +153,18 @@ viram `[omitido]`; sessão = pseudônimo do `thread_id`; do baggage W3C só atra
 **D-O.6 PostgreSQL do SinergIA não é fonte do Grafana nesta etapa.** Exigiria visão agregada nova e papel só-leitura;
 as contagens por agente já vêm do Prometheus.
 
+## A3 Acompanhamento
+
+**D-A3.1 O resultado do teste não passa pelo A0.** A conversa guarda só um marcador; o texto vem do A3 na hora de exibir,
+por rotas internas que não entram no monitor de tráfego. O papel `a0_orquestrador` não lê as tabelas `apoio.a3_*`.
+
+**D-A3.2 Encaminhamento com origem neutra.** Todo aviso diz "Origem: SinergIA": distinguir teste de pedido revelaria o resultado.
+
+**D-A3.3 Na dúvida, segurança.** Relato de sofrimento com qualquer sinal de risco vai ao fluxo sensível (CVV/SAMU), sem teste.
+Regras primeiro; o LLM do A0 confere o que elas não veem.
+
+**D-A3.4 Endereço pelo navegador.** O link do teste usa o mesmo endereço por onde a pessoa entrou (localhost ou IP da rede).
+
 ## Pontos de extensão (fora desta construção)
 
 - **Agentes reais**: implementar o mesmo contrato `sinergia/1` (`POST /tarefas`, `/saude`, `/cartao`), cadastrar com

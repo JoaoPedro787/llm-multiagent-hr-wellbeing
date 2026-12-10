@@ -75,6 +75,9 @@ teste-dados:
 teste-agentes:
 	$(PYTEST) testes/agentes
 
+teste-a3:      ## acompanhamento, num banco de laboratório (docs/A3-ACOMPANHAMENTO.md)
+	SINERGIA_LAB=1 DB_HOST=127.0.0.1 DB_PORTA=$${DB_PORTA_LAB:-5544} $(PYTEST) testes/acompanhamento
+
 teste-integracao:
 	$(PYTEST) testes/integracao
 

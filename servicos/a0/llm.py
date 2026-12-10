@@ -160,7 +160,8 @@ def interpretar_acompanhamento(texto: str) -> InterpretacaoAcompanhamento | None
                "- solicitacao_apoio: quer conversar com alguém da empresa sobre trabalho, saúde ou retorno\n"
                "- pedido_psicologo: quer falar com psicólogo\n- recusa_consulta: não quer a consulta com psicólogo\n"
                "Perguntas gerais (\"o que é estresse?\"), relatos sobre terceiros, férias, atestado, EPI e salário não têm intenção. "
-               "Na dúvida sobre risco à vida, marque risco_a_vida. Responda só no formato pedido.")
+               "Marque risco_a_vida também nos sinais indiretos: querer sumir ou desaparecer, achar que ninguém sentiria falta, sentir-se um peso, "
+               "não ver sentido ou saída, despedir-se. Na dúvida, marque. Cansaço, estresse ou sobrecarga sozinhos não são risco. Responda só no formato pedido.")
     r = _chamar("interpretar_acompanhamento", InterpretacaoAcompanhamento, sistema, texto)
     return r[0] if r else None
 

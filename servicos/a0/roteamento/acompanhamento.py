@@ -36,7 +36,12 @@ def _r(padrao: str) -> re.Pattern:
 RISCO = _r(r"\b(suicid\w*|me matar|tirar (a )?minha (propria )?vida|quero morrer|queria morrer|vontade de morrer|nao quero (mais )?viver|"
            r"cansei de viver|sem vontade de viver|me machucar|me ferir|me cortar|autoles\w*|automutil\w*|acabar com (tudo|a minha vida|minha vida)|"
            r"sumir (de vez|do mundo|pra sempre)|vontade de sumir|desistir (da vida|de tudo|de viver)|nao vejo saida|sem saida|"
-           r"nao (vale|vejo) (mais )?(a pena|sentido) viver|melhor (eu )?(morto|morta|morrer))\b")
+           r"(sentido|razao|motivo|vontade|graca|pena) (de |em |pra |para )?(continuar )?(viver|existir|a vida)|(continuar|seguir) vivend\w*|"
+           r"(vida|viver) (nao|ja nao|perdeu) (\w+ ){0,3}sentido|melhor (eu )?(morto|morta|morrer)|melhor sem mim|"
+           r"(dormir|deitar) e nao acordar|nao acordar mais|me jogar|cansad[oa] de viver|fazer (uma )?besteira|(ninguem )?(sentiria|sentiriam|vai sentir|vao sentir) (a )?minha falta|(queria|quero|vontade de) (desaparecer|sumir)|sou um peso|peso (pra|para) (todo mundo|todos|minha familia))\b")
+# Num relato de sofrimento, basta a palavra: na dúvida, fluxo de segurança.
+RISCO_AMPLO = _r(r"\b(viver|existir|morrer|morto|morta|morte|suicid\w*|matar|acordar mais)\b")
+DELICADAS = {"estresse_relatado", "pedido_psicologo", "solicitacao_apoio"}
 TRABALHO = r"(trabalho|servico|emprego|empresa|setor|turno|pressao|cobranca\w*|metas?|demandas?|chefe|chefia|lider\w*|aqui|sobrecarga)"
 EU = r"(estou|to|tou|ando|me sinto|sinto|me sentindo|fico|fiquei|vivo|tenho|tendo|sinto me|estava|eu)"
 NEGADO = _r(r"\b(nao|nunca) (estou|to|tou|ando|me sinto|sinto|tenho|fico) (\w+ ){0,2}(estress|sobrecarreg|esgot|exaust|pression|problem)")
@@ -207,11 +212,7 @@ def detectar(texto: str, hoje: date, *, oferta_aberta: bool = False, esperando_d
     if sensivel and not _so_nao_aguento(t):
         return Deteccao()  # fluxo sensível de sempre
     if sensivel:  # "não aguento a pressão aqui": na dúvida (LLM vê risco), segue o fluxo sensível
-        try:
-            r = llm.interpretar_acompanhamento(texto)
-        except llm.LLMIndisponivel:
-            r = None
-        if r and r.risco_a_vida:
+        if _llm_ve_risco(texto):
             return Deteccao("SENSIVEL", como="llm", motivo="O LLM viu sinal de risco")
     if esperando_data and len(t.split()) <= 8 and (d := resolver_data(texto, hoje, passado=esperando_data == "confirmado")):
         return Deteccao("A3", [{"intencao": f"retorno_{esperando_data}", "dados": {f"data_{'prevista' if esperando_data == 'previsto' else 'confirmada'}": d.isoformat()}}],
@@ -220,10 +221,24 @@ def detectar(texto: str, hoje: date, *, oferta_aberta: bool = False, esperando_d
     if regras == "ESCLARECER":
         return Deteccao("ESCLARECER", motivo="Retorno ambíguo")
     if regras:
+        if DELICADAS & {i["intencao"] for i in regras}:
+            if RISCO_AMPLO.search(t):
+                return Deteccao("SENSIVEL", motivo="Possível risco à vida")
+            if not sensivel and _llm_ve_risco(texto):
+                return Deteccao("SENSIVEL", como="llm", motivo="O LLM viu sinal de risco")
         return Deteccao("A3", regras, motivo="Regra do acompanhamento")
     if palavra or not INDICIO.search(t):
         return Deteccao()
     return _pelo_llm(texto, hoje)
+
+
+def _llm_ve_risco(texto: str) -> bool:
+    """Segunda checagem de risco à vida; sem LLM, valem só as regras."""
+    try:
+        r = llm.interpretar_acompanhamento(texto)
+    except llm.LLMIndisponivel:
+        return False
+    return bool(r and r.risco_a_vida)
 
 
 def _pelo_llm(texto: str, hoje: date) -> Deteccao:

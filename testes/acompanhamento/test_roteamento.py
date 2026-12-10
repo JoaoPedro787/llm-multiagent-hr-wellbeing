@@ -55,7 +55,9 @@ def test_datas(texto, passado, esperado):
     assert rot.resolver_data(texto, HOJE, passado) == esperado
 
 
-@pytest.mark.parametrize("frase", ["quero morrer", "não vejo saída", "queria sumir do mundo", "penso em tirar minha vida"])
+@pytest.mark.parametrize("frase", ["quero morrer", "não vejo saída", "queria sumir do mundo", "penso em tirar minha vida",
+                                   "não vejo mais sentido em viver", "não tem mais graça viver", "queria dormir e não acordar",
+                                   "perdi a vontade de continuar vivendo", "seria melhor sem mim", "ninguém sentiria minha falta", "queria desaparecer"])
 def test_risco(frase):
     assert rot.RISCO.search(rot.assuntos.normalizar(frase))
 
@@ -63,3 +65,17 @@ def test_risco(frase):
 @pytest.mark.parametrize("botao", ["a3:", "a3:preenchido:x", "a3:receb:", "a3:contato_sim:rh@x", "a3:retorno:previsto:ontem", "a3:nada"])
 def test_botao_estranho_nao_faz_nada(botao):
     assert rot.do_botao(botao).itens == []
+
+
+def test_risco_vence_o_relato_de_estresse(monkeypatch):
+    monkeypatch.setattr(rot.assuntos, "por_palavra", lambda t: None)
+    for frase in ("Estou no meu limite e não vejo mais sentido em viver", "Estou exausto, pensando em morte",
+                  "Quero falar com um psicólogo, não quero viver assim"):
+        assert rot.detectar(frase, HOJE).tipo == "SENSIVEL", frase
+
+
+def test_llm_confere_o_risco_que_as_regras_nao_veem(monkeypatch):
+    monkeypatch.setattr(rot.assuntos, "por_palavra", lambda t: None)
+    risco = type("R", (), {"risco_a_vida": True})()
+    monkeypatch.setattr(rot.llm, "interpretar_acompanhamento", lambda t: risco)
+    assert rot.detectar("Estou esgotado no trabalho, queria desaparecer", HOJE).tipo == "SENSIVEL"

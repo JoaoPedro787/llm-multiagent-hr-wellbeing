@@ -1,5 +1,12 @@
 # Changelog
 
+## A3 Acompanhamento (2026-12-10)
+- O A3 simulado deu lugar a um serviço próprio (`agentes_sim/agente_sim/modelos/A3-sinergia`), sem LLM: teste de estresse,
+  retorno ao trabalho, pedido de contato e encaminhamento ao psicólogo. As seis ações antigas seguem simuladas dentro dele.
+- Formulário do teste (`modelos/A3/sinergia-testes-estresse`, porta 8200) com link de uso único vindo do chat e o visual do SinergIA.
+- A0: ação `a3.acompanhar`, página Acompanhamento (RH e Saúde Ocupacional), job `saidas_a3`, checagem de risco à vida antes
+  de oferecer o teste. Migração 0010. Guia: `docs/A3-ACOMPANHAMENTO.md`.
+
 ## AgentOps, etapa 1 — Observabilidade e monitoramento (2026-12-07)
 - Pacote `pacotes/sinergia_observabilidade` (opcional, no-op quando desligado): métricas Prometheus em porta interna
   9464, traces no Langfuse 5.3 (OpenTelemetry, W3C `traceparent`), máscara de privacidade por lista de permissões.

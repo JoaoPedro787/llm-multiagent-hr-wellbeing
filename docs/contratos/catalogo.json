@@ -154,6 +154,18 @@
         "perfil": "RH",
         "filtros": {}
       }
+    },
+    "a3.acompanhar": {
+      "agente": "A3",
+      "descricao": "Acompanhamento do colaborador: teste de estresse, retorno, contato humano e consulta",
+      "exemplo": {
+        "id_evento": "00000000-0000-4000-8000-000000000001",
+        "intencao": "estresse_relatado",
+        "id_colaborador": 1,
+        "id_conversa": 1,
+        "ocorrido_em": "2026-12-10T15:13:00-03:00",
+        "dados": {}
+      }
     }
   },
   "eventos": [
