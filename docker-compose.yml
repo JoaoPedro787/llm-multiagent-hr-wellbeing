@@ -57,7 +57,18 @@ services:
       interval: 5s
       timeout: 3s
       retries: 30
-    networks: [rede]
+    networks: [rede, protecao]
+    restart: unless-stopped
+
+  # Detector de dados sensíveis (docs/PROTECAO-DADOS.md). Sem porta publicada e sem acesso ao banco.
+  presidio:
+    image: sinergia2-presidio
+    build: { context: ., dockerfile: docker/presidio.Dockerfile }
+    networks: [protecao]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 1g
+    security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
 
   mailpit:
@@ -92,3 +103,6 @@ volumes:
 networks:
   rede:
     name: sinergia2-rede
+  # Só o A0 e o Presidio, sem saída para a internet: o texto analisado não tem para onde ir.
+  protecao:
+    internal: true

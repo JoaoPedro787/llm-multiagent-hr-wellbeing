@@ -1,5 +1,9 @@
 # Changelog
 
+## Proteção de dados, fase 1 (2026-12-10)
+- Detector de dados sensíveis (Microsoft Presidio em português) num contêiner isolado; o A0 examina as trocas com o A1
+  em segundo plano, sem alterá-las. Página Admin → Proteção de dados. Migração 0011. Guia: `docs/PROTECAO-DADOS.md`.
+
 ## A3 Acompanhamento (2026-12-10)
 - O A3 simulado deu lugar a um serviço próprio (`agentes_sim/agente_sim/modelos/A3-sinergia`), sem LLM: teste de estresse,
   retorno ao trabalho, pedido de contato e encaminhamento ao psicólogo. As seis ações antigas seguem simuladas dentro dele.

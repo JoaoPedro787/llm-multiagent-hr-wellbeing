@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "componentes/icones.html" import icone %}
+{% block titulo %}Proteção de dados{% endblock %}
+{% set pendentes = resumo.falhas + resumo.sem_analise %}
+{% macro cartao(cor, ic, titulo, texto) %}<div class="cartao flex items-start gap-3 p-4">
+  <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {{ cor }}">{{ icone(ic, "h-5 w-5") }}</span>
+  <div><p class="font-semibold">{{ titulo }}</p><p class="text-sm text-slate-500">{{ texto }}</p></div></div>{% endmacro %}
+{% set verde, amarelo, violeta = "bg-emerald-100 text-emerald-700", "bg-amber-100 text-amber-700", "bg-violet-100 text-violet-700" %}
+{% block conteudo %}
+<div class="mb-4 flex flex-wrap items-end justify-between gap-4">
+  <div><h1 class="titulo">Proteção de dados</h1>
+    <p class="text-sm text-slate-500">Dados sensíveis nas trocas entre A0 e A1. Aqui aparecem o tipo e a quantidade, nunca o valor.</p></div>
+  <div class="flex gap-2">{% for p in periodos %}<a href="/admin/protecao?dias={{ p }}" class="{{ 'btn-primario' if p == dias else 'btn-secundario' }} py-1.5 text-xs">{{ "24 horas" if p == 1 else p ~ " dias" }}</a>{% endfor %}</div>
+</div>
+<p class="cartao mb-4 border-l-4 border-l-amber-400 p-4 text-sm"><strong>Modo de observação.</strong> O sistema só mede: nada está sendo escondido ou bloqueado ainda.</p>
+<div class="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+  {{ cartao(verde if no_ar else amarelo, "ok" if no_ar else "alerta", "Detector (Presidio)", "No ar" if no_ar else "Fora do ar: as trocas seguem, mas sem análise do texto") }}
+  {{ cartao(violeta, "atividade", resumo.trocas ~ " mensagens examinadas", "Última: " ~ (resumo.ultima|data_hora_br) if resumo.ultima else "Nenhuma ainda") }}
+  {{ cartao(violeta, "lista", resumo.com_dado ~ " com dado sensível", "Envios do A0 e respostas do A1") }}
+  {{ cartao(amarelo if pendentes else verde, "alerta" if pendentes else "ok", pendentes ~ " sem análise completa", resumo.falhas ~ " com falha · " ~ resumo.sem_analise ~ " não examinadas") }}
+</div>
+<div class="grid gap-6 xl:grid-cols-5">
+  <section class="xl:col-span-3">
+    <h2 class="subtitulo mb-2">Por tipo</h2>
+    <div class="cartao overflow-x-auto"><table class="tabela"><thead><tr><th>Dado</th><th>A0 → A1</th><th>A1 → A0</th><th>Em texto livre</th><th>O A1 precisa?</th></tr></thead>
+    <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+    {% for t in tipos %}<tr><td><a class="underline" href="/admin/protecao?dias={{ dias }}&tipo={{ t.tipo }}">{{ t.nome }}</a></td><td>{{ t.envio or 0 }}</td><td>{{ t.resposta or 0 }}</td><td>{{ t.texto or 0 }}</td>
+      <td><span class="etiqueta {{ 'bg-slate-100 text-slate-600 ring-slate-300' if t.necessario else 'bg-amber-50 text-amber-800 ring-amber-200' }}">{{ "Sim" if t.necessario else "Poderia ser escondido" }}</span></td></tr>
+    {% else %}<tr><td colspan="5" class="py-8 text-center text-slate-500">Nada encontrado neste período.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <form class="cartao space-y-3 self-start p-5 xl:col-span-2" hx-post="/admin/protecao/testar" hx-target="#teste-protecao">
+    <h2 class="subtitulo">Testar</h2>
+    <p class="text-sm text-slate-500">Cole um texto fictício para ver o que seria escondido. Nada é gravado.</p>
+    <textarea name="texto" rows="3" maxlength="5000" required class="campo" aria-label="Texto para testar" placeholder="Ex.: Sou Maria Oliveira, CPF 529.982.247-25"></textarea>
+    <button class="btn-secundario">{{ icone("play", "h-4 w-4") }} Testar</button>
+    <div id="teste-protecao"></div>
+  </form>
+</div>
+<div class="mb-2 mt-6 flex items-center gap-3"><h2 class="subtitulo">Ocorrências{% if tipo %}: {{ nomes.get(tipo, tipo) }}{% endif %}</h2>{% if tipo %}<a class="text-sm underline" href="/admin/protecao?dias={{ dias }}">ver todas</a>{% endif %}</div>
+<div class="cartao overflow-x-auto"><table class="tabela"><thead><tr><th>Quando</th><th>Direção</th><th>Ação</th><th>Dado</th><th>Campo</th><th>Qtd.</th><th></th></tr></thead>
+<tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+{% for o in ocorrencias %}<tr><td class="text-xs">{{ o.analisada_em|data_hora_br }}</td><td class="text-xs">{{ "A0 → " ~ o.agente if o.direcao == "ENVIO" else o.agente ~ " → A0" }}</td><td class="font-mono text-xs">{{ o.acao }}</td><td>{{ o.nome }}</td><td class="font-mono text-xs">{{ o.campo }}</td><td>{{ o.quantidade }}</td>
+  <td><a class="text-xs underline" href="/admin/trafego?mensagem={{ o.id_mensagem }}">ver no tráfego</a></td></tr>
+{% else %}<tr><td colspan="7" class="py-8 text-center text-slate-500">Nenhuma ocorrência.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

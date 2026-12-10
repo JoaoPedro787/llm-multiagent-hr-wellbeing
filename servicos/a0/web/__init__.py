@@ -2,7 +2,7 @@
 
 import importlib
 
-MODULOS = ["inicio", "funcionario", "mensagens", "rh_fila", "rh", "rh_chat", "dashboard", "admin", "admin_agentes", "acompanhamento"]
+MODULOS = ["inicio", "funcionario", "mensagens", "rh_fila", "rh", "rh_chat", "dashboard", "admin", "admin_agentes", "acompanhamento", "admin_protecao"]
 
 
 def rotas_registradas():

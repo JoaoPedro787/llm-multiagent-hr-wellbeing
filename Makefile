@@ -78,6 +78,9 @@ teste-agentes:
 teste-a3:      ## acompanhamento, num banco de laboratório (docs/A3-ACOMPANHAMENTO.md)
 	SINERGIA_LAB=1 DB_HOST=127.0.0.1 DB_PORTA=$${DB_PORTA_LAB:-5544} $(PYTEST) testes/acompanhamento
 
+medir-protecao:  ## mede o detector de dados sensíveis nas frases fictícias
+	docker run --rm --network none -v $(CURDIR)/testes/protecao:/t:ro -e PYTHONPATH=/app sinergia2-presidio python -W ignore /t/medir.py /t/frases.json /t/frases_conferencia.json
+
 teste-integracao:
 	$(PYTEST) testes/integracao
 

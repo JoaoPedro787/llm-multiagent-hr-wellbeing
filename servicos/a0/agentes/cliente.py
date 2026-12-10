@@ -21,7 +21,7 @@ from pydantic import ValidationError
 from sinergia_comum import tempo
 from sinergia_contratos import ACOES, Contexto, Resultado, nova_tarefa
 
-from .. import bd
+from .. import bd, protecao
 from . import cadastro
 
 log = logging.getLogger("a0.agentes")
@@ -117,6 +117,7 @@ def _despachar(acao: str, *, contexto: dict, payload: dict | None = None, id_cas
         _registrar(tarefa, id_caso, thread_id, status="ERRO", erro=d.erro)
         return d
     _registrar(tarefa, id_caso, thread_id)
+    protecao.examinar(destino, acao, d.id_mensagem, "ENVIO", tarefa)
     headers = {"Authorization": f"Bearer {cadastro.token(destino)}"}
     if teste and ag["situacao"] != "APROVADO":
         headers["X-Sinergia-Teste"] = "1"
@@ -166,6 +167,7 @@ def _despachar(acao: str, *, contexto: dict, payload: dict | None = None, id_cas
     d.resultado = json.loads(res.model_dump_json())
     _atualizar(d.id_mensagem, status="RESPONDIDA", modo="SINCRONO", resultado=d.resultado, respondida_em=tempo.agora(),
                duracao_ms=d.duracao_ms)
+    protecao.examinar(destino, acao, d.id_mensagem, "RESPOSTA", d.resultado)
     log.info("tarefa %s → %s: %s em %s ms", acao, destino, d.resultado["status"], d.duracao_ms)
     return d
 

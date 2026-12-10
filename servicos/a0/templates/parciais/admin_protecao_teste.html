@@ -1,0 +1,6 @@
+{% if r is none %}<p class="text-sm text-red-600">O Presidio está fora do ar.</p>
+{% else %}
+<p class="rotulo">Como ficaria</p>
+<p class="whitespace-pre-line break-words rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-900">{{ r.mascarado }}</p>
+<p class="mt-2 text-xs text-slate-500">{% if r.achados %}Encontrou: {% for a in r.achados %}{{ nomes.get(a.tipo, a.tipo) }} ({{ (a.confianca * 100)|round|int }}%){{ ", " if not loop.last }}{% endfor %}.{% else %}Nada encontrado.{% endif %}</p>
+{% endif %}

@@ -34,6 +34,7 @@ MENU = {
     "AUDITOR": [("Dashboard", "/dashboard", "grafico"), ("Mensagens ao RH", "/mensagens", "caixa")],
     "ADMIN": [("Usuários", "/admin/usuarios", "usuarios"), ("Assuntos", "/admin/assuntos", "lista"),
               ("Agentes", "/admin/agentes", "robo"), ("Tráfego entre agentes", "/admin/trafego", "atividade"),
+              ("Proteção de dados", "/admin/protecao", "escudo"),
               ("Integrações", "/admin/integracoes", "tomada"), ("Parâmetros", "/admin/parametros", "ajustes"),
               ("Agendamentos", "/admin/agendamentos", "relogio"), ("Saúde do sistema", "/admin/saude", "coracao"),
               ("Monitoramento", "/admin/monitoramento", "grafico"),

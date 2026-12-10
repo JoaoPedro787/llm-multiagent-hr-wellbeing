@@ -12,7 +12,7 @@ import logging
 from pydantic import ValidationError
 from sinergia_contratos import Resultado
 
-from .. import bd
+from .. import bd, protecao
 
 log = logging.getLogger("a0.resultados")
 
@@ -50,6 +50,7 @@ def receber(dados: dict, agente: str) -> dict:
                        WHERE id_mensagem = :i""", con, r=json.dumps(resultado, ensure_ascii=False), i=t["id_mensagem"],
                     atrasado=atrasado)
     t["resultado"] = resultado
+    protecao.examinar(agente, t["acao"], t["id_mensagem"], "RESPOSTA", resultado)
     log.info("RESULTADO assíncrono de %s para %s (%s)", agente, t["acao"], resultado["status"])
     from ..casos import processador
 
