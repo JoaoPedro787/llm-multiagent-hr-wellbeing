@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Acompanhamento{% endblock %}
+{% set cores = {"pendente_agendamento": "bg-amber-50 text-amber-800 ring-amber-200", "agendado": "bg-sky-50 text-sky-700 ring-sky-200", "realizado": "bg-emerald-50 text-emerald-700 ring-emerald-200", "aberta": "bg-amber-50 text-amber-800 ring-amber-200", "primeiro_contato": "bg-sky-50 text-sky-700 ring-sky-200"} %}
+{% set nomes = {"pendente_agendamento": "Aguardando agendamento", "agendado": "Agendado", "realizado": "Realizado", "cancelado": "Cancelado", "recusado_pelo_colaborador": "Recusado pela pessoa", "aberta": "Aberta", "primeiro_contato": "Primeiro contato feito", "encerrada": "Encerrada"} %}
+{% macro estado(e) %}<span class="etiqueta {{ cores.get(e, 'bg-slate-100 text-slate-600 ring-slate-300') }}">{{ nomes.get(e, e) }}</span>{% endmacro %}
+{% macro acao(url, valor, rotulo, classe="btn-secundario") %}<form method="post" action="{{ url }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="estado" value="{{ valor }}"><button class="{{ classe }} py-1.5 text-xs">{{ rotulo }}</button></form>{% endmacro %}
+{% block conteudo %}
+<h1 class="titulo">Acompanhamento</h1>
+<p class="mb-4 text-sm text-slate-500">{% if escopo == "SAUDE" %}Encaminhamentos para psicólogo ocupacional e pedidos de contato da Saúde Ocupacional.{% else %}Pedidos de contato humano destinados ao RH.{% endif %}</p>
+{% if erro %}<p class="cartao mb-4 p-4 text-sm text-red-600">{{ erro }}</p>{% endif %}
+{% if escopo == "SAUDE" %}
+<h2 class="subtitulo mb-2">Consultas</h2>
+<div class="cartao mb-6 overflow-x-auto">
+  <table class="tabela"><thead><tr><th>Colaborador</th><th>Setor</th><th>Encaminhado</th><th>Estado</th><th>Consulta</th><th>Atualizar</th></tr></thead>
+  <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+  {% for k in consultas %}
+  <tr><td>{{ k.nome }}<p class="text-xs text-slate-500">{{ k.matricula }}</p></td><td class="text-xs">{{ k.setor }}</td><td class="text-xs">{{ k.encaminhada_em|data_hora_br }}</td>
+    <td>{{ estado(k.estado) }}</td><td class="text-xs">{{ k.data_hora|data_hora_br }}</td>
+    <td>{% if k.estado in ("pendente_agendamento", "agendado") %}<div class="flex flex-wrap items-center gap-2">
+      <form method="post" action="/acompanhamento/consultas/{{ k.id_consulta }}" class="flex items-center gap-2"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="estado" value="agendado">
+        <input type="datetime-local" name="data_hora" required class="campo w-auto py-1.5 text-xs" aria-label="Data e hora da consulta de {{ k.nome }}"><button class="btn-primario py-1.5 text-xs">{{ "Remarcar" if k.estado == "agendado" else "Agendar" }}</button></form>
+      {% if k.estado == "agendado" %}{{ acao("/acompanhamento/consultas/%s" % k.id_consulta, "realizado", "Realizada", "btn-sucesso") }}{% endif %}
+      {{ acao("/acompanhamento/consultas/%s" % k.id_consulta, "cancelado", "Cancelar") }}</div>{% else %}<span class="text-xs text-slate-400">—</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="py-8 text-center text-slate-500">Nenhum encaminhamento.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endif %}
+<h2 class="subtitulo mb-2">Pedidos de contato</h2>
+<div class="cartao overflow-x-auto">
+  <table class="tabela"><thead><tr><th>Colaborador</th><th>Setor</th><th>Motivo</th><th>Aberto</th><th>Estado</th><th>Atualizar</th></tr></thead>
+  <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+  {% for k in contatos %}
+  <tr><td>{{ k.nome }}<p class="text-xs text-slate-500">{{ k.matricula }}</p></td><td class="text-xs">{{ k.setor }}</td><td class="text-xs">{{ k.motivo }}</td><td class="text-xs">{{ k.aberta_em|data_hora_br }}</td>
+    <td>{{ estado(k.estado) }}</td>
+    <td><div class="flex flex-wrap gap-2">{% if k.estado == "aberta" %}{{ acao("/acompanhamento/contatos/%s" % k.id_contato, "primeiro_contato", "Contato feito", "btn-primario") }}{% endif %}{% if k.estado != "encerrada" %}{{ acao("/acompanhamento/contatos/%s" % k.id_contato, "encerrada", "Encerrar") }}{% else %}<span class="text-xs text-slate-400">—</span>{% endif %}</div></td></tr>
+  {% else %}<tr><td colspan="6" class="py-8 text-center text-slate-500">Nenhum pedido.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

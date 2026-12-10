@@ -49,7 +49,7 @@
         </div>
         {% endif %}
       {% elif m.tipo == "BOTOES" %}
-        <p class="mb-2">{{ m.conteudo }}</p>
+        <p class="mb-2 whitespace-pre-line">{{ m.conteudo }}</p>
         <div class="flex flex-wrap gap-2">
           {% if m.dados.menu %}
             {% for a in menu_assuntos %}
@@ -58,9 +58,11 @@
             {% endfor %}
             <a href="/ausencia" class="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 ring-1 ring-sky-200">Formulário de ausência</a>
           {% endif %}
+          {% set link = m.dados.link_teste %}
+          {% if link and link.url.startswith("/chat/teste/") %}<a href="{{ link.url }}" target="_blank" rel="noopener" class="btn-primario py-1.5 text-xs">{{ link.rotulo }}</a>{% endif %}
           {% for b in m.dados.botoes or [] %}
             <form hx-post="{{ base_chat or "/chat" }}/mensagem" hx-swap="none"><input type="hidden" name="botao" value="{{ b.botao }}"><input type="hidden" name="rotulo" value="{{ b.rotulo }}">
-              <button class="{{ 'btn-primario' if loop.first else 'btn-secundario' }} py-1.5 text-xs">{{ b.rotulo }}</button></form>
+              <button class="{{ 'btn-primario' if loop.first and not link else 'btn-secundario' }} py-1.5 text-xs">{{ b.rotulo }}</button></form>
           {% endfor %}
         </div>
       {% elif m.tipo == "TABELA" %}

@@ -12,6 +12,7 @@ from sinergia_comum import tempo
 from .. import bd, modelos_mensagem, parametros
 from ..agentes import cliente, resultados
 from ..casos import estados, processador
+from ..entrega import acompanhamento as saidas_a3
 from ..entrega import servico as entrega
 
 CTX_SISTEMA = {"id_colaborador": None, "perfil": "SISTEMA", "canal": "painel"}
@@ -94,4 +95,4 @@ def job_limpeza() -> str:
 
 
 JOBS = {"entregas": job_entregas, "assincronas": job_assincronas, "confirmacoes": job_confirmacoes, "rotina_a3": job_rotina_a3,
-        "lembretes_pausa": job_lembretes_pausa, "recomendacao": job_recomendacao, "limpeza": job_limpeza}
+        "lembretes_pausa": job_lembretes_pausa, "recomendacao": job_recomendacao, "limpeza": job_limpeza, "saidas_a3": saidas_a3.processar}

@@ -148,6 +148,12 @@ def detalhe_trafego(request: Request, id_tarefa: int, u: dict = Depends(LEITURA_
     t = bd.linha("SELECT * FROM orquestracao.tarefa_agente WHERE id_tarefa_agente = :i", i=id_tarefa)
     if not t:
         raise HTTPException(404, "Tarefa não encontrada.")
+    if t["acao"] == "a3.acompanhar":  # saúde do colaborador: nem RH nem admin veem o conteúdo
+        for k in ("tarefa", "resultado"):
+            if t[k]:
+                t[k] = {**t[k], "payload": {"oculto": "conteúdo reservado do acompanhamento"}}
+                if "contexto" in t[k]:
+                    t[k]["contexto"] = {**t[k]["contexto"], "id_colaborador": None}
     return parcial(request, "parciais/trafego_detalhe.html", {"t": t})
 
 

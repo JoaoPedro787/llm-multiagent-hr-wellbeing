@@ -73,7 +73,7 @@ ASSUNTOS = [
      "A0", None, "FORA_ESCOPO", 99, "NORMAL", True),
 ]
 
-AGENTES = [("A1", "A1 — Recepção de atestados"), ("A2", "A2 — Bem-estar e orientação"), ("A3", "A3 — Apoio, prazos e alertas")]
+AGENTES = [("A1", "A1 — Recepção de atestados"), ("A2", "A2 — Bem-estar e orientação"), ("A3", "A3 — Acompanhamento")]
 
 MODELOS = {
     "atestado_recebido": ("Recebemos seu atestado nº {numero}",
@@ -109,6 +109,7 @@ JOBS = [
     ("rotina_a3", "Rotina diária do A3 (avisos e alertas de prazo)", "CRON", "0 7 * * *", True),
     ("lembretes_pausa", "Lembretes de pausa do A2", "INTERVALO", "15", True),
     ("recomendacao", "Recomendação mensal de benefícios do A2", "CRON", "0 9 1 * *", True),
+    ("saidas_a3", "Entrega os e-mails e avisos do acompanhamento (A3)", "INTERVALO", "1", False),
     ("limpeza", "Apaga sessões e links de arquivo vencidos", "CRON", "0 3 * * *", False),
 ]
 

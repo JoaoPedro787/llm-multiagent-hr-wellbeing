@@ -21,6 +21,7 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from . import bd
+from .api import a3 as api_a3
 from .api import agentes as api_agentes
 from .autenticacao import sessao
 from .autenticacao.permissoes import PrecisaCompletar, PrecisaEntrar
@@ -127,6 +128,7 @@ def saude():
 
 
 app.include_router(api_agentes.rotas)
+app.include_router(api_a3.rotas)
 app.include_router(rotas_login)
 for r in rotas_registradas():
     app.include_router(r)

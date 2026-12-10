@@ -29,7 +29,7 @@ from ..agentes import cliente
 from ..casos import estados, processador
 from ..entrega import servico as entrega
 from ..roteamento import assuntos, classificar
-from . import mensagens
+from . import acompanhamento, mensagens
 
 log = logging.getLogger("a0.grafo")
 _grafo = None
@@ -59,6 +59,9 @@ class Estado(TypedDict, total=False):
     resumo: dict | None
     pendente_rh: str | None
     assunto_escolhido: int | None
+    a3_itens: list | None  # intenções do acompanhamento (A3) nesta mensagem
+    a3_pendente: str | None  # o A3 perguntou a data do retorno: "previsto" ou "confirmado"
+    a3_esperando: str | None  # a mesma pergunta, vista pela mensagem seguinte
     rastro: dict
 
 
@@ -68,6 +71,7 @@ def receber(s: Estado) -> dict:
     e = s.get("entrada") or {}
     return {"texto": (e.get("texto") or "").strip(), "tipo_rota": None, "rota": None, "id_caso": None, "acao": None,
             "payload": {}, "registro_inicial": None, "despacho": None, "resultado": None, "resumo": None,
+            "a3_itens": None, "a3_esperando": s.get("a3_pendente"), "a3_pendente": None,
             "rastro": {"agentes": [], "rota": None}}
 
 
@@ -99,6 +103,9 @@ def _tipo(rota: classificar.Rota) -> str:
 
 def no_classificar(s: Estado) -> dict:
     e = s["entrada"]
+    do_a3 = acompanhamento.rotear(s)
+    if do_a3 is not None:
+        return do_a3
     botao = e.get("botao") or ""
     especiais = {"confirmar_atestado": "CONFIRMAR", "rh_sim": "RH_SIM", "rh_nao": "RH_NAO", "menu": "MENU"}
     if botao in especiais:
@@ -337,6 +344,8 @@ def depois_de_classificar(s: Estado) -> str:
         return "abrir_ou_carregar_caso"
     if s["tipo_rota"] == "A2":
         return "preparar_a2"
+    if s["tipo_rota"] in ("A3", "A3_ESCLARECER"):
+        return "acompanhar"
     return "responder_a0"
 
 
@@ -360,14 +369,15 @@ def depois_de_aguardar(s: Estado) -> str:
 def construir(checkpointer=None):
     g = StateGraph(Estado)
     for nome, fn in [("receber", receber), ("proteger", proteger), ("classificar", no_classificar), ("responder_a0", responder_a0),
-                     ("abrir_ou_carregar_caso", abrir_ou_carregar_caso), ("preparar_a2", preparar_a2), ("despachar", despachar),
+                     ("abrir_ou_carregar_caso", abrir_ou_carregar_caso), ("preparar_a2", preparar_a2),
+                     ("acompanhar", acompanhamento.acompanhar), ("despachar", despachar),
                      ("aguardar_resultado", aguardar_resultado), ("aplicar_resultado", aplicar_resultado),
                      ("tratar_eventos", tratar_eventos), ("enfileirar_entrega", enfileirar_entrega)]:
         g.add_node(nome, fn)
     g.add_edge(START, "receber")
     g.add_edge("receber", "proteger")
     g.add_edge("proteger", "classificar")
-    g.add_conditional_edges("classificar", depois_de_classificar, ["abrir_ou_carregar_caso", "preparar_a2", "responder_a0"])
+    g.add_conditional_edges("classificar", depois_de_classificar, ["abrir_ou_carregar_caso", "preparar_a2", "acompanhar", "responder_a0"])
     g.add_conditional_edges("abrir_ou_carregar_caso", depois_de_abrir, ["despachar", "responder_a0"])
     g.add_edge("preparar_a2", "despachar")
     g.add_conditional_edges("despachar", depois_de_despachar, ["aplicar_resultado", "aguardar_resultado", END])
@@ -376,6 +386,7 @@ def construir(checkpointer=None):
     g.add_edge("tratar_eventos", "enfileirar_entrega")
     g.add_edge("enfileirar_entrega", END)
     g.add_edge("responder_a0", END)
+    g.add_edge("acompanhar", END)
     obs.permitir_valores(*g.nodes)  # nomes dos nós podem aparecer nas traces (decisões das arestas)
     return g.compile(checkpointer=checkpointer)
 

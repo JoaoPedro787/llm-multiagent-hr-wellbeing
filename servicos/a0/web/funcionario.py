@@ -22,8 +22,8 @@ from ..agentes import cliente
 from ..autenticacao.permissoes import csrf, exigir
 from ..casos import estados, processador
 from ..entrega import email as smtp
+from ..grafo import acompanhamento, mensagens
 from ..grafo import conversa as grafo
-from ..grafo import mensagens
 from ..roteamento import assuntos
 from .visual import com_aviso, pagina, parcial
 
@@ -60,11 +60,13 @@ def tela_inicio(request: Request, u: dict):
 @rotas.get("/chat")
 def tela_chat(request: Request, u: dict = Depends(FUNC)):
     conv = mensagens.conversa_ativa(u["id_usuario"])
+    acompanhamento.entregar_pendentes(u["id_usuario"], u["id_colaborador"])
     msgs = mensagens.ultimas(conv["id_conversa"])
     if not msgs:
         nome = (_colaborador(u)["nome"] or "").split()[0]
         mensagens.publicar(conv["id_conversa"], "A0", f"Olá, {nome}! Eu sou o SinergIA. Como posso ajudar?", "BOTOES", {"menu": True})
         msgs = mensagens.ultimas(conv["id_conversa"])
+    acompanhamento.mostrar_resultados(msgs, u["id_usuario"])
     return pagina(request, "paginas/chat.html", _ctx_chat(conv, msgs))
 
 
@@ -92,7 +94,7 @@ def chat_novas(request: Request, depois: int = 0, esperando_ids: str = "", u: di
     ids_esperando = {int(x) for x in esperando_ids.split(",") if x.isdigit()}
     agora_esperando = set(esperando(todas, ctx["estados_caso"]))
     ctx["atualizar"] = [m for m in todas if m["id_mensagem"] in ids_esperando - agora_esperando and m["id_mensagem"] <= depois]
-    ctx["msgs"] = [m for m in todas if m["id_mensagem"] > depois]
+    ctx["msgs"] = acompanhamento.mostrar_resultados([m for m in todas if m["id_mensagem"] > depois], u["id_usuario"])
     ctx["depois"] = max(depois, todas[-1]["id_mensagem"] if todas else 0)
     return parcial(request, "parciais/chat_novas.html", ctx)
 
