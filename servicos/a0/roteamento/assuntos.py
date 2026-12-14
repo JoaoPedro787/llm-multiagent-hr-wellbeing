@@ -30,12 +30,13 @@ def recarregar() -> None:
         _cache["assuntos"] = bd.linhas("SELECT * FROM configuracao.assunto ORDER BY ordem, id_assunto")
         for a in _cache["assuntos"]:
             a["_padroes"] = [(p, _padrao(p)) for p in a["palavras_chave"] or [] if normalizar(p)]
+            a["_padroes_plural"] = [(p, _padrao(p, plural=True)) for p in a["palavras_chave"] or [] if normalizar(p)]
         _cache["quando"] = time.monotonic()
 
 
-def _padrao(palavra: str) -> re.Pattern:
+def _padrao(palavra: str, plural: bool = False) -> re.Pattern:
     p = normalizar(palavra)
-    fim = "" if p.endswith("-") else r"(?![\w])"
+    fim = "" if p.endswith("-") else ((r"(?:s|es)?" if plural else "") + r"(?![\w])")
     return re.compile(r"(?<![\w])" + re.escape(p) + fim)
 
 
@@ -62,11 +63,12 @@ def menu() -> list[dict]:
     return [a for a in ativos() if a["intencao"] not in ("SENSIVEL", "FORA_ESCOPO")]
 
 
-def por_palavra(texto: str) -> tuple[dict, str] | None:
-    """Primeiro assunto ativo (pela ordem) que tem uma palavra-chave no texto."""
+def por_palavra(texto: str, plural: bool = False) -> tuple[dict, str] | None:
+    """Primeiro assunto ativo (pela ordem) que tem uma palavra-chave no texto. `plural`: aceita "EPIs" para "epi"
+    (usado só ao separar pedidos de uma mensagem; o roteamento de intenção única segue exato)."""
     t = normalizar(texto)
     for a in ativos():
-        for palavra, padrao in a["_padroes"]:
+        for palavra, padrao in a["_padroes_plural" if plural else "_padroes"]:
             if padrao.search(t):
                 return a, palavra
     return None

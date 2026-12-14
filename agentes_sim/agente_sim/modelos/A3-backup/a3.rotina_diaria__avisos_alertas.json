@@ -1,0 +1,94 @@
+{
+  "status": "OK",
+  "estado_proposto": null,
+  "payload": {},
+  "saidas": [
+    {
+      "tipo": "aviso",
+      "para": {
+        "perfil": "COLABORADOR",
+        "id_colaborador": 2
+      },
+      "nivel_detalhe": "individual",
+      "titulo": "Seu exame periódico vence em 10 dias",
+      "texto": "Agende seu exame periódico no SESMT.",
+      "fontes": [],
+      "canais_sugeridos": [
+        "painel"
+      ],
+      "agendar_para": null,
+      "sensivel": false
+    },
+    {
+      "tipo": "aviso",
+      "para": {
+        "perfil": "COLABORADOR",
+        "id_colaborador": 150
+      },
+      "nivel_detalhe": "individual",
+      "titulo": "Hora de trocar o protetor auricular",
+      "texto": "Retire um novo protetor no almoxarifado.",
+      "fontes": [],
+      "canais_sugeridos": [
+        "painel"
+      ],
+      "agendar_para": null,
+      "sensivel": false
+    },
+    {
+      "tipo": "alerta",
+      "para": {
+        "perfil": "RH",
+        "id_colaborador": null
+      },
+      "nivel_detalhe": "agregado",
+      "titulo": "Original de atestado vencido",
+      "texto": "5 originais de atestado passaram do prazo sem baixa.",
+      "fontes": [],
+      "canais_sugeridos": [
+        "painel"
+      ],
+      "agendar_para": null,
+      "sensivel": false
+    },
+    {
+      "tipo": "alerta",
+      "para": {
+        "perfil": "TST",
+        "id_colaborador": null
+      },
+      "nivel_detalhe": "agregado",
+      "titulo": "Solicitações de EPI paradas",
+      "texto": "3 solicitações de EPI estão abertas há mais de 24 h.",
+      "fontes": [],
+      "canais_sugeridos": [
+        "painel"
+      ],
+      "agendar_para": null,
+      "sensivel": false
+    }
+  ],
+  "eventos": [
+    {
+      "tipo": "prazo_legal",
+      "dados": {
+        "codigo": "A3.6",
+        "id_colaborador": 81,
+        "descricao": "Afastamento passou do 16º dia"
+      }
+    },
+    {
+      "tipo": "alerta.sem_resposta",
+      "dados": {
+        "id_alerta": 26,
+        "horas": 50
+      }
+    }
+  ],
+  "decisao": {
+    "motivo": "Agente simulado: rotina com pendências",
+    "usou_llm": false,
+    "confianca": 1.0,
+    "modelo": null
+  }
+}

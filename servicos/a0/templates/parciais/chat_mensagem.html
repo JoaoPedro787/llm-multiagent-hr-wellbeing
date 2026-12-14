@@ -1,4 +1,5 @@
 {% from "componentes/icones.html" import icone %}
+{% from "componentes/campos_atestado.html" import campos_atestado %}
 {%- set cor = {"A0": "bg-violet-100 text-violet-800", "A1": "bg-blue-100 text-blue-800", "A2": "bg-emerald-100 text-emerald-800", "A3": "bg-orange-100 text-orange-800"} -%}
 {%- set nome_autor = {"A0": "SinergIA", "A1": "A1 · Atestados", "A2": "A2 · Orientação", "A3": "A3 · Apoio"} -%}
 <div id="msg-{{ m.id_mensagem }}" {% if oob %}hx-swap-oob="outerHTML"{% endif %}
@@ -17,37 +18,44 @@
   <div class="max-w-[90%] sm:max-w-[80%]">
     <p class="mb-1 flex items-center gap-1"><span class="rounded-full px-2 py-0.5 text-[11px] font-bold {{ cor.get(m.autor, '') }}">{{ nome_autor.get(m.autor, m.autor) }}</span></p>
     <div class="rounded-2xl rounded-tl-md bg-slate-50 px-4 py-2.5 text-sm shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
-      {% if m.tipo == "AGUARDANDO" %}
+      {% if m.dados and m.dados.secoes %}
+        {# Resposta única para vários pedidos: uma seção por pedido, na ordem da mensagem (grafo/multiplos.py) #}
+        <p class="mb-2 font-medium">{{ m.dados.intro }}</p>
+        {% for x in m.dados.secoes %}
+        <section class="{{ 'mt-3 border-t border-slate-200 pt-2 dark:border-slate-700' if not loop.first else '' }}" aria-label="Pedido {{ x.n }}">
+          <h3 class="flex flex-wrap items-center gap-2 font-semibold">{{ x.n }}. {{ x.titulo }}
+            {% if x.autor != "A0" %}<span class="rounded-full px-2 py-0.5 text-[11px] font-bold {{ cor.get(x.autor, '') }}">{{ nome_autor.get(x.autor, x.autor) }}</span>{% endif %}
+            {% if x.rotulo_status %}<span class="etiqueta bg-amber-50 text-amber-800 ring-amber-200">{{ x.rotulo_status }}</span>{% endif %}</h3>
+          <p class="mb-1 text-xs text-slate-500">“{{ x.trecho }}”</p>
+          {% if x.status == "AGUARDANDO" %}
+            <p class="flex items-center gap-2 text-slate-600 dark:text-slate-300"><span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-primaria border-t-transparent" aria-hidden="true"></span>{{ x.texto }}
+            {% if x.manual %}<span class="etiqueta bg-amber-50 text-amber-800 ring-amber-200">modo manual</span>{% endif %}</p>
+          {% else %}<p class="whitespace-pre-line">{{ x.texto }}</p>{% endif %}
+          {% if x.fontes %}<p class="mt-2 text-xs text-slate-500">Fonte: {{ x.fontes|join("; ") }}</p>{% endif %}
+          {% if x.link %}<a href="{{ x.link }}" class="link mt-1 inline-block text-xs">Abrir Mensagens</a>{% endif %}
+          {% if x.campos %}<div class="mt-2">{{ campos_atestado(x.campos, x.status == "CONFIRMACAO" and estados_caso.get(x.id_caso) == "RECEBIDO" and m.id_mensagem == ultimo_campos, m.id_mensagem ~ "-" ~ x.n, base_chat, None, x.id) }}</div>{% endif %}
+          {% if x.menu or x.botoes or x.link_teste %}
+          <div class="mt-2 flex flex-wrap gap-2">
+            {% if x.menu %}{% for a in menu_assuntos %}
+            <form hx-post="{{ base_chat or "/chat" }}/mensagem" hx-swap="none"><input type="hidden" name="botao" value="assunto:{{ a.id_assunto }}"><input type="hidden" name="rotulo" value="{{ a.nome }}">
+              <button class="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-primaria ring-1 ring-violet-200 transition hover:bg-violet-50 dark:bg-slate-800 dark:ring-violet-700">{{ a.nome }}</button></form>
+            {% endfor %}{% endif %}
+            {% set link = x.link_teste %}
+            {% if link and link.url.startswith("/chat/teste/") %}<a href="{{ link.url }}" target="_blank" rel="noopener" class="btn-primario py-1.5 text-xs">{{ link.rotulo }}</a>{% endif %}
+            {% for b in x.botoes %}
+            <form hx-post="{{ base_chat or "/chat" }}/mensagem" hx-swap="none"><input type="hidden" name="botao" value="{{ b.botao }}"><input type="hidden" name="rotulo" value="{{ b.rotulo }}"><input type="hidden" name="subtarefa" value="{{ x.id }}">
+              <button class="{{ 'btn-primario' if loop.first and not link else 'btn-secundario' }} py-1.5 text-xs">{{ b.rotulo }}</button></form>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </section>
+        {% endfor %}
+      {% elif m.tipo == "AGUARDANDO" %}
         <p class="flex items-center gap-2 text-slate-600 dark:text-slate-300"><span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-primaria border-t-transparent" aria-hidden="true"></span>{{ m.conteudo }}
         {% if m.dados.manual %}<span class="etiqueta bg-amber-50 text-amber-800 ring-amber-200">modo manual</span>{% endif %}</p>
       {% elif m.tipo == "CAMPOS" %}
-        {% set k = m.dados.campos %}{% set pendente = estados_caso.get(m.dados.id_caso) == "RECEBIDO" and m.id_mensagem == ultimo_campos %}
-        <p class="mb-2 font-medium">{{ m.conteudo }}</p>
-        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 rounded-xl bg-white p-3 text-xs ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
-          <dt class="text-slate-500">Início</dt><dd class="font-semibold">{{ k.inicio|data_br }}</dd>
-          <dt class="text-slate-500">Dias</dt><dd class="font-semibold">{{ k.dias }}</dd>
-          <dt class="text-slate-500">Emissão</dt><dd>{{ k.data_emissao|data_br }}</dd>
-          <dt class="text-slate-500">Profissional</dt><dd>{{ k.profissional.nome if k.profissional else "—" }}{% if k.profissional %} · {{ k.profissional.conselho }}-{{ k.profissional.uf }} {{ k.profissional.numero or "(sem número)" }}{% endif %}</dd>
-          <dt class="text-slate-500">Clínica</dt><dd>{{ k.clinica or "—" }}</dd>
-        </dl>
-        {% if pendente %}
-        <div class="mt-3 flex flex-wrap gap-2">
-          <form hx-post="{{ base_chat or "/chat" }}/mensagem" hx-swap="none"><input type="hidden" name="botao" value="confirmar_atestado"><button class="btn-sucesso">{{ icone("ok", "h-4 w-4") }} Confirmar</button></form>
-          <details class="w-full">
-            <summary class="btn-secundario cursor-pointer list-none">{{ icone("editar", "h-4 w-4") }} Corrigir</summary>
-            <form class="mt-2 grid grid-cols-2 gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200 dark:bg-slate-800" hx-post="{{ base_chat or "/chat" }}/mensagem" hx-swap="none">
-              <input type="hidden" name="botao" value="confirmar_atestado">
-              <div><label class="rotulo text-xs" for="ci-{{ m.id_mensagem }}">Início</label><input id="ci-{{ m.id_mensagem }}" type="date" name="campo_inicio" value="{{ k.inicio }}" class="campo"></div>
-              <div><label class="rotulo text-xs" for="cd-{{ m.id_mensagem }}">Dias</label><input id="cd-{{ m.id_mensagem }}" type="number" min="1" max="365" name="campo_dias" value="{{ k.dias }}" class="campo"></div>
-              <div class="col-span-2"><label class="rotulo text-xs" for="cp-{{ m.id_mensagem }}">Profissional</label><input id="cp-{{ m.id_mensagem }}" name="campo_prof_nome" value="{{ k.profissional.nome if k.profissional else '' }}" class="campo"></div>
-              <div><label class="rotulo text-xs" for="cc-{{ m.id_mensagem }}">Conselho</label><select id="cc-{{ m.id_mensagem }}" name="campo_prof_conselho" class="campo">{% for x in ["CRM","CRO","OUTRO"] %}<option {% if k.profissional and k.profissional.conselho == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
-              <div><label class="rotulo text-xs" for="cn-{{ m.id_mensagem }}">Número</label><input id="cn-{{ m.id_mensagem }}" name="campo_prof_numero" value="{{ k.profissional.numero if k.profissional else '' }}" class="campo"></div>
-              <div class="col-span-2"><label class="rotulo text-xs" for="cl-{{ m.id_mensagem }}">Clínica</label><input id="cl-{{ m.id_mensagem }}" name="campo_clinica" value="{{ k.clinica or '' }}" class="campo"></div>
-              <button class="btn-primario col-span-2">Enviar correção</button>
-            </form>
-          </details>
-        </div>
-        {% endif %}
+        {% set pendente = estados_caso.get(m.dados.id_caso) == "RECEBIDO" and m.id_mensagem == ultimo_campos %}
+        {{ campos_atestado(m.dados.campos, pendente, m.id_mensagem, base_chat, m.conteudo) }}
       {% elif m.tipo == "BOTOES" %}
         <p class="mb-2 whitespace-pre-line">{{ m.conteudo }}</p>
         <div class="flex flex-wrap gap-2">

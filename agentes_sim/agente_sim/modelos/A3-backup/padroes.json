@@ -1,0 +1,8 @@
+{
+  "a3.abrir_acompanhamento": "confirmacao",
+  "a3.avisar_evento": "por_tipo",
+  "a3.verificar_caso": "sem_pendencias",
+  "a3.rotina_diaria": "avisos_alertas",
+  "a3.consultar_dados": "tabela",
+  "a3.consultar_alertas": "lista"
+}

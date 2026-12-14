@@ -1,0 +1,59 @@
+{
+  "status": "OK",
+  "estado_proposto": null,
+  "payload": {
+    "tabela": {
+      "colunas": [
+        "setor",
+        "absenteismo_pct"
+      ],
+      "linhas": [
+        [
+          "Usinagem",
+          3.8
+        ],
+        [
+          "Soldagem",
+          4.6
+        ],
+        [
+          "Montagem e Pintura",
+          3.1
+        ],
+        [
+          "Expedição",
+          2.7
+        ]
+      ]
+    },
+    "sql": "SELECT setor, absenteismo_pct FROM relatorio.vw_absenteismo_mensal WHERE nivel = 'SETOR' AND competencia = date_trunc('month', current_date)",
+    "resumo": "Soldagem tem o maior absenteísmo do mês (4,6%); a média da empresa está perto de 3,5%."
+  },
+  "saidas": [
+    {
+      "tipo": "mensagem",
+      "para": {
+        "perfil": "{{perfil}}",
+        "id_colaborador": null
+      },
+      "nivel_detalhe": "agregado",
+      "titulo": "Absenteísmo por setor (exemplo)",
+      "texto": "Soldagem tem o maior absenteísmo do mês (4,6%); a média da empresa está perto de 3,5%.",
+      "fontes": [
+        "relatorio.vw_absenteismo_mensal"
+      ],
+      "canais_sugeridos": [
+        "painel"
+      ],
+      "agendar_para": null,
+      "sensivel": false
+    }
+  ],
+  "eventos": [],
+  "decisao": {
+    "motivo": "Agente simulado: consulta de exemplo",
+    "usou_llm": false,
+    "confianca": 1.0,
+    "modelo": null
+  }
+}

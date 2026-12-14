@@ -1,0 +1,21 @@
+{
+  "status": "OK",
+  "estado_proposto": "DIVERGENCIA",
+  "payload": {
+    "alertas": [
+      {
+        "codigo": "A3.1",
+        "motivo": "Ponto registrado em 2 dias do período do atestado"
+      }
+    ],
+    "marcacoes_no_periodo": 2
+  },
+  "saidas": [],
+  "eventos": [],
+  "decisao": {
+    "motivo": "Agente simulado: ponto marcado no período",
+    "usou_llm": false,
+    "confianca": 1.0,
+    "modelo": null
+  }
+}

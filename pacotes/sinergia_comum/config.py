@@ -53,6 +53,11 @@ class Config:
     def desenvolvimento(self) -> bool:
         return self.ambiente == "desenvolvimento"
 
+    @property
+    def ferramentas_de_teste(self) -> bool:
+        """Ferramentas que geram dados fictícios para teste (ex.: atestado de teste): só fora de produção."""
+        return self.ambiente in ("desenvolvimento", "homologacao")
+
 
 def carregar() -> Config:
     """Lê o ambiente a cada chamada (útil nos testes que mudam variáveis)."""

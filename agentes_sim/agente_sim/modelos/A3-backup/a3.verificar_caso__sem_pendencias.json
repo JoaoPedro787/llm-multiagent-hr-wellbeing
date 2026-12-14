@@ -1,0 +1,16 @@
+{
+  "status": "OK",
+  "estado_proposto": "SEM_PENDENCIAS",
+  "payload": {
+    "alertas": [],
+    "marcacoes_no_periodo": 0
+  },
+  "saidas": [],
+  "eventos": [],
+  "decisao": {
+    "motivo": "Agente simulado: ponto sem marcações no período",
+    "usou_llm": false,
+    "confianca": 1.0,
+    "modelo": null
+  }
+}

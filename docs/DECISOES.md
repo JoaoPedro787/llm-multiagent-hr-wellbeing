@@ -165,6 +165,52 @@ Regras primeiro; o LLM do A0 confere o que elas não veem.
 
 **D-A3.4 Endereço pelo navegador.** O link do teste usa o mesmo endereço por onde a pessoa entrou (localhost ou IP da rede).
 
+## Várias intenções na mesma mensagem
+
+**D-MI.1 Uma subtarefa por pedido, pelos nós de sempre.** O segundo pedido se perdia porque o roteamento devolvia uma
+`Rota` só (a primeira palavra-chave pela `ordem`, ou o único assunto escolhido pelo LLM) e o estado do grafo tinha um
+`tipo_rota`/`acao`/`despacho`. Agora `grafo/multiplos.py` cria uma subtarefa por pedido e a executa pelos mesmos nós
+(responder_a0, abrir_ou_carregar_caso, preparar_a2, despachar, aplicar_resultado, tratar_eventos, acompanhar): valem
+as mesmas regras de caso, confirmação, eventos e proteção de dados. Intenção única não passa por nada disso.
+
+**D-MI.2 Segmentar só com indício; o significado decide.** Sem ponto de corte (fim de frase ou conjunção seguida de
+abertura de pedido), a mensagem é de intenção única e nada muda (nem custo de LLM). Com ponto de corte, o LLM separa
+pelo significado; sem LLM, as regras juntam fragmentos do mesmo assunto e fragmentos sem assunto (na dúvida, um pedido).
+
+**D-MI.3 Contexto mínimo por pedido.** Cada agente recebe o seu pedido e só o que ele precisa do resto da mensagem
+(o trecho anterior quando há referência, ou as datas citadas), em `historico_resumo`; nunca o pedido feito a outro agente.
+
+**D-MI.4 Segurança vale para a mensagem inteira.** Palavra sensível ou sinal de risco em qualquer parte → fluxo sensível,
+sem dividir. Pedidos do acompanhamento (A3) viram uma subtarefa só, porque o A3 já trata várias intenções numa chamada.
+
+**D-MI.5 Resposta única, atualizada no lugar.** Uma mensagem do A0 com uma seção por pedido (`dados.secoes`), na ordem.
+Falha, confirmação ou espera ficam na seção; as demais seguem. Com 202, a resposta sai com o que já há e é reescrita quando
+o agente responde. O nó de espera começa pelo `interrupt` (o LangGraph reexecuta o nó ao retomar), então nada se repete.
+
+**D-MI.6 Nenhum pedido some.** Fragmento que é pedido ("Quais…", "Como…", pergunta) nunca vira contexto de outro; sem
+assunto, aparece como "Pedido sem assunto identificado". Se as regras reconhecem mais assuntos distintos do que o LLM
+devolveu, valem as regras; sem essa evidência, vale o LLM.
+
+**D-MI.7 Anexo só para quem precisa.** Com anexo, o pedido de atestado recebe o arquivo; os outros pedidos não.
+
+**D-MI.8 Resposta ao bloco pelo id da subtarefa.** Botões do bloco levam `subtarefa`; RH e conferência do documento
+avançam só esse bloco e não repetem ação já feita.
+
+## Atestado de teste
+
+**D-AT.1 Só fora de produção, pela variável que já existe.** `AMBIENTE` em `desenvolvimento` ou `homologacao`
+(`Config.ferramentas_de_teste`); em qualquer outro valor o botão não aparece e as rotas dão 404.
+
+**D-AT.2 Quem é a pessoa vem só da sessão.** O nome é lido de novo a cada geração pelo `id_colaborador` da sessão;
+o formulário só tem o período. Campos extras enviados (nome, id, login) são ignorados.
+
+**D-AT.3 Fictício e marcado.** Carimbo nas faixas e na margem (fora dos campos lidos pelo OCR), emissor e assinatura
+textual declarados fictícios, sem conselho/número de registro, logotipo ou imagem de assinatura; motivo é um cenário de
+teste sem doença. Sem profissional cadastrado, o A1 aponta `PROFISSIONAL_FORA_DA_LISTA` e o caso vai para o RH: o
+documento de teste nunca é validado automaticamente.
+
+**D-AT.4 Gerar não é enviar.** A geração não abre caso nem chama agente; o envio é pelo fluxo normal (chat ou formulário).
+
 ## Pontos de extensão (fora desta construção)
 
 - **Agentes reais**: implementar o mesmo contrato `sinergia/1` (`POST /tarefas`, `/saude`, `/cartao`), cadastrar com

@@ -1,0 +1,35 @@
+{
+  "status": "OK",
+  "estado_proposto": null,
+  "payload": {
+    "prazos": {
+      "entrega_original": "{{prazo}}"
+    }
+  },
+  "saidas": [
+    {
+      "tipo": "mensagem",
+      "para": {
+        "perfil": "COLABORADOR",
+        "id_colaborador": "{{id_colaborador}}"
+      },
+      "nivel_detalhe": "individual",
+      "titulo": "Recebemos seu atestado nº {{id_atestado}}",
+      "texto": "Olá, {{nome}}! Recebemos seu atestado nº {{id_atestado}} ({{dias}} dia(s) a partir de {{inicio_br}}). Entregue o original em papel ao RH até {{prazo_br}}.",
+      "fontes": [],
+      "canais_sugeridos": [
+        "painel",
+        "email"
+      ],
+      "agendar_para": null,
+      "sensivel": false
+    }
+  ],
+  "eventos": [],
+  "decisao": {
+    "motivo": "Agente simulado: acompanhamento aberto",
+    "usou_llm": false,
+    "confianca": 1.0,
+    "modelo": null
+  }
+}

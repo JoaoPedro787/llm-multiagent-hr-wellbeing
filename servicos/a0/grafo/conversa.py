@@ -3,6 +3,8 @@
 Nós: receber → proteger → classificar → (responder_a0 | abrir_ou_carregar_caso → despachar | despachar)
 → aguardar_resultado (interrupt, quando o agente responde 202) → aplicar_resultado → tratar_eventos →
 enfileirar_entrega. Cada mensagem da pessoa é uma execução; o thread_id é o da conversa.
+Mensagem com vários pedidos (grafo/multiplos.py): classificar → executar_subtarefa (uma por pedido, pelos
+mesmos nós acima) → montar_resposta (resposta única, uma seção por pedido) ⇄ aguardar_subtarefas.
 
 Quando um RESULTADO assíncrono chega (POST /agentes/resultados), `retomar_se_esperando()` retoma o grafo
 com Command(resume=resultado). A resposta do agente vai à pessoa sem ser reescrita, mas passa pelo A0
@@ -29,7 +31,7 @@ from ..agentes import cliente
 from ..casos import estados, processador
 from ..entrega import servico as entrega
 from ..roteamento import assuntos, classificar
-from . import acompanhamento, mensagens
+from . import acompanhamento, mensagens, multiplos
 
 log = logging.getLogger("a0.grafo")
 _grafo = None
@@ -62,6 +64,10 @@ class Estado(TypedDict, total=False):
     a3_itens: list | None  # intenções do acompanhamento (A3) nesta mensagem
     a3_pendente: str | None  # o A3 perguntou a data do retorno: "previsto" ou "confirmado"
     a3_esperando: str | None  # a mesma pergunta, vista pela mensagem seguinte
+    subtarefas: list | None  # mensagem com vários pedidos: um item por pedido (grafo/multiplos.py)
+    id_resposta: int | None  # a resposta única já publicada (é atualizada quando um agente esperado responde)
+    contexto_pedido: str | None  # numa subtarefa: o que o pedido precisa do resto da mensagem
+    pendentes_rh: dict | None  # id da subtarefa → pedido que espera o "sim" do RH (continua de uma mensagem para a outra)
     rastro: dict
 
 
@@ -72,7 +78,7 @@ def receber(s: Estado) -> dict:
     return {"texto": (e.get("texto") or "").strip(), "tipo_rota": None, "rota": None, "id_caso": None, "acao": None,
             "payload": {}, "registro_inicial": None, "despacho": None, "resultado": None, "resumo": None,
             "a3_itens": None, "a3_esperando": s.get("a3_pendente"), "a3_pendente": None,
-            "rastro": {"agentes": [], "rota": None}}
+            "subtarefas": None, "id_resposta": None, "contexto_pedido": None, "rastro": {"agentes": [], "rota": None}}
 
 
 def proteger(s: Estado) -> dict:
@@ -103,6 +109,13 @@ def _tipo(rota: classificar.Rota) -> str:
 
 def no_classificar(s: Estado) -> dict:
     e = s["entrada"]
+    sub, botao_bloco = e.get("subtarefa"), (e.get("botao") or "")
+    if sub and botao_bloco in multiplos.BOTOES_DO_BLOCO and not multiplos.espera_resposta(s["id_conversa"], sub):
+        # resposta a um bloco que já foi atendido (clique repetido, página antiga): não repete a ação
+        return {"tipo_rota": "JA_ATENDIDO", "rota": {"como": "botao", "motivo": f"bloco {sub} já atendido"}}
+    varios = multiplos.planejar(s)  # dois ou mais pedidos independentes; senão, o roteamento de intenção única
+    if varios is not None:
+        return varios
     do_a3 = acompanhamento.rotear(s)
     if do_a3 is not None:
         return do_a3
@@ -178,7 +191,10 @@ def responder_a0(s: Estado) -> dict:
                            rastro=rastro)
         return {"pendente_rh": s["texto"] or "Quero falar com o RH"}
     elif tipo == "RH_SIM":
-        pergunta = s.get("pendente_rh") or "Quero falar com o RH"
+        sub = entrada.get("subtarefa")
+        pendentes = dict(s.get("pendentes_rh") or {})
+        pergunta = pendentes.pop(sub, None) if sub else None
+        pergunta = pergunta or s.get("pendente_rh") or "Quero falar com o RH"
         with bd.transacao() as con:
             idch = bd.valor("""INSERT INTO orquestracao.conversa_humana (id_solicitante, assunto, origem, lida_rh)
                                VALUES (:u, :a, 'PESSOA', false) RETURNING id_conversa_humana""", con,
@@ -187,10 +203,14 @@ def responder_a0(s: Estado) -> dict:
                            VALUES (:i, :u, false, :t)""", con, i=idch, u=s["id_usuario"], t=pergunta)
         mensagens.publicar(conv, "A0", f"Pronto! Abri a conversa nº {idch} com o RH. Você acompanha a resposta em Mensagens.",
                            dados={"link": "/mensagens"}, rastro=rastro | {"conversa_rh": idch})
-        return {"pendente_rh": None}
+        return _restantes_rh(pendentes if sub else {})
     elif tipo == "RH_NAO":
         _menu(s, "Tudo bem! Posso ajudar em mais alguma coisa?")
-        return {"pendente_rh": None}
+        pendentes = dict(s.get("pendentes_rh") or {})
+        pendentes.pop(entrada.get("subtarefa"), None)
+        return _restantes_rh(pendentes if entrada.get("subtarefa") else {})
+    elif tipo == "JA_ATENDIDO":
+        _menu(s, "Esse pedido já foi atendido. Posso ajudar em mais alguma coisa?")
     elif tipo == "FORA_ESCOPO":
         _, texto = modelos_mensagem.texto("fora_escopo", nome=s["nome"])
         mensagens.publicar(conv, "A0", texto, rastro=rastro)
@@ -205,6 +225,11 @@ def responder_a0(s: Estado) -> dict:
     else:
         _menu(s, "Não entendi bem. Escolha um assunto ou fale com o RH:")
     return {}
+
+
+def _restantes_rh(pendentes: dict) -> dict:
+    """Outros blocos que ainda esperam o "sim" do RH continuam esperando; o resto é zerado."""
+    return {"pendentes_rh": pendentes or None, "pendente_rh": "\n".join(pendentes.values()) or None}
 
 
 def abrir_ou_carregar_caso(s: Estado) -> dict:
@@ -240,6 +265,8 @@ def abrir_ou_carregar_caso(s: Estado) -> dict:
                 "payload": {"arquivo": {"url": link_arquivo(arq["id_arquivo"]), "mime": arq["mime"], "sha256": arq["sha256"],
                                         "nome": arq["nome_original"]}}}
     historico = [m["conteudo"] for m in mensagens.ultimas(s["id_conversa"])[-6:] if m["autor"] == "PESSOA"]
+    if s.get("contexto_pedido") is not None:  # subtarefa: sem a mensagem inteira (que traz os outros pedidos), com o contexto dela
+        historico = historico[:-1] + ([s["contexto_pedido"]] if s["contexto_pedido"] else [])
     return {"id_caso": caso["id_caso"], "acao": "a1.conversar", "registro_inicial": caso["registro_inicial"],
             "payload": {"texto": s["texto"], "historico_resumo": " | ".join(historico)[-500:]}}
 
@@ -249,7 +276,7 @@ def preparar_a2(s: Estado) -> dict:
     intencao, _, subtipo = (a["intencao"] or "F2").partition(":")
     return {"acao": "a2.responder", "registro_inicial": {"nome": s["nome"]},
             "payload": {"pergunta": s["texto"], "intencao": intencao, "subtipo": subtipo or None, "perfil": s["perfil"],
-                        "historico_resumo": "", "nome": s["nome"], "assunto": a["nome"]}}
+                        "historico_resumo": s.get("contexto_pedido") or "", "nome": s["nome"], "assunto": a["nome"]}}
 
 
 def despachar(s: Estado) -> dict:
@@ -346,6 +373,8 @@ def depois_de_classificar(s: Estado) -> str:
         return "preparar_a2"
     if s["tipo_rota"] in ("A3", "A3_ESCLARECER"):
         return "acompanhar"
+    if s["tipo_rota"] == "MULTIPLO":
+        return "executar_subtarefa"
     return "responder_a0"
 
 
@@ -372,12 +401,18 @@ def construir(checkpointer=None):
                      ("abrir_ou_carregar_caso", abrir_ou_carregar_caso), ("preparar_a2", preparar_a2),
                      ("acompanhar", acompanhamento.acompanhar), ("despachar", despachar),
                      ("aguardar_resultado", aguardar_resultado), ("aplicar_resultado", aplicar_resultado),
-                     ("tratar_eventos", tratar_eventos), ("enfileirar_entrega", enfileirar_entrega)]:
+                     ("tratar_eventos", tratar_eventos), ("enfileirar_entrega", enfileirar_entrega),
+                     ("executar_subtarefa", multiplos.executar_subtarefa), ("montar_resposta", multiplos.montar_resposta),
+                     ("aguardar_subtarefas", multiplos.aguardar_subtarefas)]:
         g.add_node(nome, fn)
     g.add_edge(START, "receber")
     g.add_edge("receber", "proteger")
     g.add_edge("proteger", "classificar")
-    g.add_conditional_edges("classificar", depois_de_classificar, ["abrir_ou_carregar_caso", "preparar_a2", "acompanhar", "responder_a0"])
+    g.add_conditional_edges("classificar", depois_de_classificar,
+                            ["abrir_ou_carregar_caso", "preparar_a2", "acompanhar", "responder_a0", "executar_subtarefa"])
+    g.add_conditional_edges("executar_subtarefa", multiplos.depois_de_executar, ["executar_subtarefa", "montar_resposta"])
+    g.add_conditional_edges("montar_resposta", multiplos.depois_de_montar, {"aguardar_subtarefas": "aguardar_subtarefas", "fim": END})
+    g.add_edge("aguardar_subtarefas", "montar_resposta")
     g.add_conditional_edges("abrir_ou_carregar_caso", depois_de_abrir, ["despachar", "responder_a0"])
     g.add_edge("preparar_a2", "despachar")
     g.add_conditional_edges("despachar", depois_de_despachar, ["aplicar_resultado", "aguardar_resultado", END])
@@ -436,6 +471,9 @@ def conversar(u: dict, entrada: dict, conversa: dict | None = None) -> dict:
                                "id_usuario": u["id_usuario"], "id_colaborador": u["id_colaborador"], "nome": nome, "perfil": u["perfil"]},
                               _config(conversa["thread_id"]))
         _status_final(op, final)
+        sub, botao = entrada.get("subtarefa"), entrada.get("botao")
+        if sub and isinstance(final, dict) and final.get("tipo_rota") != "JA_ATENDIDO":
+            multiplos.responder_bloco(conversa["id_conversa"], sub, botao)  # só o bloco respondido avança
     return conversa
 
 
@@ -455,19 +493,26 @@ def _status_final(op, final) -> None:
                  resultado="aguardando" if final.get("__interrupt__") else None)
 
 
-def esperando(thread_id: str) -> str | None:
-    """id da tarefa que o grafo desta conversa está esperando (ou None)."""
+def esperados(thread_id: str) -> list[str]:
+    """ids das tarefas que o grafo desta conversa está esperando (uma, ou várias numa mensagem com vários pedidos)."""
     if _grafo is None:
-        return None
+        return []
     st = _grafo.get_state(_config(thread_id))
     if "aguardar_resultado" in (st.next or ()):
-        return (st.values.get("despacho") or {}).get("id_mensagem")
-    return None
+        return [x for x in [(st.values.get("despacho") or {}).get("id_mensagem")] if x]
+    if "aguardar_subtarefas" in (st.next or ()):
+        return multiplos.ids_aguardando(st.values)
+    return []
+
+
+def esperando(thread_id: str) -> str | None:
+    """id da (primeira) tarefa que o grafo desta conversa está esperando (ou None)."""
+    return next(iter(esperados(thread_id)), None)
 
 
 def retomar_se_esperando(thread_id: str, id_mensagem: str, resultado: dict) -> bool:
     with _trava(thread_id):
-        if esperando(thread_id) != id_mensagem:
+        if id_mensagem not in esperados(thread_id):
             return False
         with _rastrear("A0 · retomada do grafo", thread_id, {"expirada": bool(resultado.get("expirada"))}) as op:
             _status_final(op, _grafo.invoke(Command(resume=resultado), _config(thread_id)))
@@ -492,14 +537,18 @@ def aplicar_fora_do_grafo(t: dict, resultado: dict) -> None:
     resumo = processador.aplicar(t, resultado, chat={"id_conversa": conv["id_conversa"], "id_colaborador": ctx.get("id_colaborador"),
                                                      "perfil": ctx.get("perfil")})
     mensagens.concluir_espera(conv["id_conversa"], str(t["id_mensagem"]), f"Resposta do {t['destino']} recebida.")
+    multiplos.resolver_fora_do_grafo(conv["id_conversa"], str(t["id_mensagem"]), f"A resposta do {NOME_AGENTE.get(t['destino'], t['destino'])} "
+                                     "chegou depois e está logo abaixo.")
     publicar_resultado(conv["id_conversa"], t["acao"], resultado, resumo, t.get("id_caso"), {"agentes": [
         {"agente": t["destino"], "acao": t["acao"], "modo": "ASSINCRONO", "status": "RESPONDIDA", "id_tarefa": str(t["id_mensagem"])}]})
 
 
 def avisar_expirada(t: dict) -> None:
-    if not retomar_se_esperando(t["thread_id"], str(t["id_mensagem"]), {"expirada": True}):
+    if not retomar_se_esperando(t["thread_id"], str(t["id_mensagem"]), {"expirada": True, "em_resposta_a": str(t["id_mensagem"])}):
         conv = mensagens.por_thread(t["thread_id"])
         if conv:
             mensagens.concluir_espera(conv["id_conversa"], str(t["id_mensagem"]), f"O {t['destino']} não respondeu a tempo.")
+            multiplos.resolver_fora_do_grafo(conv["id_conversa"], str(t["id_mensagem"]), f"O {t['destino']} não respondeu a tempo. "
+                                             "Tente de novo mais tarde.")
             mensagens.publicar(conv["id_conversa"], "A0", f"O {t['destino']} não respondeu a tempo. Tente de novo mais tarde.",
                                id_caso=t.get("id_caso"))

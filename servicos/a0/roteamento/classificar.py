@@ -34,7 +34,8 @@ class Rota:
         return d
 
 
-def classificar(texto: str, *, anexo: bool = False, id_assunto_botao: int | None = None) -> Rota:
+def classificar(texto: str, *, anexo: bool = False, id_assunto_botao: int | None = None, plural: bool = False,
+                usar_llm: bool = True) -> Rota:
     if anexo:
         a = assuntos.por_intencao("ATESTADO")
         return Rota("anexo", a, motivo="Mensagem com anexo vai para o Atestado")
@@ -42,12 +43,14 @@ def classificar(texto: str, *, anexo: bool = False, id_assunto_botao: int | None
         a = assuntos.por_id(id_assunto_botao)
         if a and a["ativo"]:
             return Rota("botao", a, motivo=f"Botão do menu: {a['nome']}")
-    achou = assuntos.por_palavra(texto)
+    achou = assuntos.por_palavra(texto, plural=plural)
     if achou:
         a, palavra = achou
         return Rota("palavra", a, palavra=palavra, confianca=1.0, motivo=f"Palavra-chave \"{palavra}\" do assunto {a['nome']}")
     if not (texto or "").strip():
         return Rota("menu", motivo="Mensagem vazia")
+    if not usar_llm:
+        return Rota("menu", motivo="Nenhuma palavra-chave (conferência só por regras)")
     try:
         r = llm.classificar_assunto(texto, assuntos.ativos())
     except llm.LLMIndisponivel as exc:

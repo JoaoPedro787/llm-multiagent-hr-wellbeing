@@ -74,16 +74,23 @@ def _ctx_chat(conv: dict, msgs: list[dict]) -> dict:
     ids = {m["id_caso"] for m in msgs if m["id_caso"]}
     estados_caso = {r["id_caso"]: r["estado"] for r in bd.linhas(
         "SELECT id_caso, estado FROM orquestracao.caso WHERE id_caso = ANY(:i)", i=list(ids))} if ids else {}
-    ultimo_campos = max((m["id_mensagem"] for m in msgs if m["tipo"] == "CAMPOS"), default=None)
+    ultimo_campos = max((m["id_mensagem"] for m in msgs if m["tipo"] == "CAMPOS" or _tem_campos(m)), default=None)
     return {"conversa": conv, "msgs": msgs, "estados_caso": estados_caso, "menu_assuntos": assuntos.menu(), "ultimo_campos": ultimo_campos,
             "depois": msgs[-1]["id_mensagem"] if msgs else 0, "tipos_ausencia": TIPOS_AUSENCIA,
             "esperando": esperando(msgs, estados_caso)}
 
 
 def esperando(msgs: list[dict], estados_caso: dict) -> list[int]:
-    """Mensagens que podem mudar sozinhas: 'aguardando o agente' e campos lidos ainda sem conferência."""
+    """Mensagens que podem mudar sozinhas: 'aguardando o agente', campos lidos ainda sem conferência e a resposta
+    única de vários pedidos com algum agente ainda respondendo."""
     return [m["id_mensagem"] for m in msgs if m["tipo"] == "AGUARDANDO"
-            or (m["tipo"] == "CAMPOS" and estados_caso.get(m["id_caso"]) == "RECEBIDO")]
+            or ((m["tipo"] == "CAMPOS" or _tem_campos(m)) and estados_caso.get(m["id_caso"]) == "RECEBIDO")
+            or (m["dados"] or {}).get("aguardando")]
+
+
+def _tem_campos(m: dict) -> bool:
+    """Resposta a vários pedidos com um bloco de dados lidos do documento (conferência do atestado)."""
+    return any(x.get("campos") for x in (m["dados"] or {}).get("secoes") or [])
 
 
 @rotas.get("/chat/novas")
@@ -104,7 +111,8 @@ async def chat_mensagem(request: Request, u: dict = Depends(FUNC)):
     form = await request.form()
     texto = str(form.get("texto") or "").strip()[:2000]
     botao = str(form.get("botao") or "")
-    entrada: dict = {"texto": texto, "botao": botao or None, "rotulo": str(form.get("rotulo") or "") or None}
+    entrada: dict = {"texto": texto, "botao": botao or None, "rotulo": str(form.get("rotulo") or "") or None,
+                     "subtarefa": str(form.get("subtarefa") or "")[:40] or None}  # botão de um bloco da resposta a vários pedidos
     arquivo = form.get("arquivo")
     if isinstance(arquivo, ArquivoRecebido) and arquivo.filename:
         a = arquivos.salvar(arquivo, u["id_usuario"])

@@ -1,5 +1,30 @@
 # Changelog
 
+## Várias intenções: revisão (2026-12-11)
+- Pedido sem palavra-chave exata ("Quais EPIs…") não é mais engolido pelo vizinho (`segmentar.agrupar`); palavras-chave
+  aceitam plural só na separação de pedidos; as regras conferem o LLM quando ele junta assuntos diferentes.
+- Anexo + pergunta: o anexo vai só à subtarefa de atestado (a1.processar_documento); a pergunta segue sozinha.
+- Subtarefa com id estável; títulos para o colaborador ("Equipamentos de proteção", "Envio de atestado"…); botões e
+  conferência do documento dentro do bloco, com o id da subtarefa: só o bloco respondido avança, clique repetido não repete.
+
+## Atestado de teste em PDF (2026-12-11)
+- Botão "Gerar atestado de teste" em Meus atestados e em Registrar ausência (só com `AMBIENTE=desenvolvimento` ou
+  `homologacao`; fora disso o botão some e as rotas respondem 404). Página `/atestado-teste`: nome da sessão em
+  somente leitura, período como único campo editável, validação e duração no servidor; `POST /atestado-teste/pdf`
+  devolve `atestado-teste.pdf` sem abrir caso nem chamar agente.
+- PDF escrito à mão (sem dependência nova): carimbo "DOCUMENTO SEM VALIDADE — PARA TESTE" no topo, rodapé e margem,
+  emissor e assinatura fictícios, sem conselho/registro, sem CID; rótulos que o extrator do A1 reconhece.
+- Testes: `testes/atestado_teste/` (`make teste-atestado-teste`).
+
+## Várias intenções na mesma mensagem do chat (2026-12-11)
+- Causa: o roteamento escolhia um assunto só (primeira palavra-chave pela ordem: "Atestado" vencia "Férias e benefícios")
+  e o grafo guardava uma rota e um despacho; o segundo pedido era descartado.
+- `roteamento/segmentar.py` (pontos de corte, agrupamento sem LLM, contexto compartilhado mínimo) e `llm.segmentar_pedidos`
+  (separação pelo significado). `grafo/multiplos.py`: subtarefa por pedido pelos nós de sempre, resposta única com uma
+  seção por pedido, falha/confirmação/espera por seção, retomada sem repetir chamadas. Sem migração; contratos iguais.
+- Testes: `testes/unitarios/test_segmentar.py`, `testes/multiplas_intencoes/` (chat em memória, agentes falsos) e
+  `testes/e2e/test_multiplas_intencoes.py` (A0, A1, A2 e LLM de verdade).
+
 ## Proteção de dados, fase 1 (2026-12-10)
 - Detector de dados sensíveis (Microsoft Presidio em português) num contêiner isolado; o A0 examina as trocas com o A1
   em segundo plano, sem alterá-las. Página Admin → Proteção de dados. Migração 0011. Guia: `docs/PROTECAO-DADOS.md`.

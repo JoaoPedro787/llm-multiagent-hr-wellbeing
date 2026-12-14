@@ -1,0 +1,31 @@
+{#- Dados lidos do atestado, com Confirmar e Corrigir enquanto o caso espera a conferência. Usado na mensagem CAMPOS e no
+    bloco de atestado da resposta a vários pedidos (aí os botões levam o id da subtarefa). -#}
+{% from "componentes/icones.html" import icone %}
+{% macro campos_atestado(k, pendente, chave, base_chat, titulo=None, subtarefa=None) %}
+        {% if titulo %}<p class="mb-2 font-medium">{{ titulo }}</p>{% endif %}
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 rounded-xl bg-white p-3 text-xs ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
+          <dt class="text-slate-500">Início</dt><dd class="font-semibold">{{ k.inicio|data_br }}</dd>
+          <dt class="text-slate-500">Dias</dt><dd class="font-semibold">{{ k.dias }}</dd>
+          <dt class="text-slate-500">Emissão</dt><dd>{{ k.data_emissao|data_br }}</dd>
+          <dt class="text-slate-500">Profissional</dt><dd>{{ k.profissional.nome if k.profissional else "—" }}{% if k.profissional %} · {{ k.profissional.conselho }}-{{ k.profissional.uf }} {{ k.profissional.numero or "(sem número)" }}{% endif %}</dd>
+          <dt class="text-slate-500">Clínica</dt><dd>{{ k.clinica or "—" }}</dd>
+        </dl>
+        {% if pendente %}
+        <div class="mt-3 flex flex-wrap gap-2">
+          <form hx-post="{{ base_chat or "/chat" }}/mensagem" hx-swap="none"><input type="hidden" name="botao" value="confirmar_atestado">{% if subtarefa %}<input type="hidden" name="subtarefa" value="{{ subtarefa }}">{% endif %}<button class="btn-sucesso">{{ icone("ok", "h-4 w-4") }} Confirmar</button></form>
+          <details class="w-full">
+            <summary class="btn-secundario cursor-pointer list-none">{{ icone("editar", "h-4 w-4") }} Corrigir</summary>
+            <form class="mt-2 grid grid-cols-2 gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200 dark:bg-slate-800" hx-post="{{ base_chat or "/chat" }}/mensagem" hx-swap="none">
+              <input type="hidden" name="botao" value="confirmar_atestado">{% if subtarefa %}<input type="hidden" name="subtarefa" value="{{ subtarefa }}">{% endif %}
+              <div><label class="rotulo text-xs" for="ci-{{ chave }}">Início</label><input id="ci-{{ chave }}" type="date" name="campo_inicio" value="{{ k.inicio }}" class="campo"></div>
+              <div><label class="rotulo text-xs" for="cd-{{ chave }}">Dias</label><input id="cd-{{ chave }}" type="number" min="1" max="365" name="campo_dias" value="{{ k.dias }}" class="campo"></div>
+              <div class="col-span-2"><label class="rotulo text-xs" for="cp-{{ chave }}">Profissional</label><input id="cp-{{ chave }}" name="campo_prof_nome" value="{{ k.profissional.nome if k.profissional else '' }}" class="campo"></div>
+              <div><label class="rotulo text-xs" for="cc-{{ chave }}">Conselho</label><select id="cc-{{ chave }}" name="campo_prof_conselho" class="campo">{% for x in ["CRM","CRO","OUTRO"] %}<option {% if k.profissional and k.profissional.conselho == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+              <div><label class="rotulo text-xs" for="cn-{{ chave }}">Número</label><input id="cn-{{ chave }}" name="campo_prof_numero" value="{{ k.profissional.numero if k.profissional else '' }}" class="campo"></div>
+              <div class="col-span-2"><label class="rotulo text-xs" for="cl-{{ chave }}">Clínica</label><input id="cl-{{ chave }}" name="campo_clinica" value="{{ k.clinica or '' }}" class="campo"></div>
+              <button class="btn-primario col-span-2">Enviar correção</button>
+            </form>
+          </details>
+        </div>
+        {% endif %}
+{% endmacro %}

@@ -61,7 +61,7 @@ contratos:     ## exporta o JSON Schema do envelope para docs/contratos/
 css:           ## compila o Tailwind localmente (precisa do binário em ~/.cache/sinergia2/tailwindcss)
 	~/.cache/sinergia2/tailwindcss -i servicos/a0/static/css/entrada.css -o servicos/a0/static/css/app.css
 
-teste: lint teste-unit teste-banco teste-dados teste-agentes teste-integracao teste-e2e
+teste: lint teste-unit teste-banco teste-dados teste-agentes teste-multiplas teste-atestado-teste teste-integracao teste-e2e
 
 teste-unit:
 	$(PYTEST) testes/unitarios
@@ -80,6 +80,12 @@ teste-a3:      ## acompanhamento, num banco de laboratório (docs/A3-ACOMPANHAME
 
 medir-protecao:  ## mede o detector de dados sensíveis nas frases fictícias
 	docker run --rm --network none -v $(CURDIR)/testes/protecao:/t:ro -e PYTHONPATH=/app sinergia2-presidio python -W ignore /t/medir.py /t/frases.json /t/frases_conferencia.json
+
+teste-multiplas:  ## várias intenções numa mensagem do chat (A0 em memória, agentes falsos; núcleo no ar)
+	$(PYTEST) testes/multiplas_intencoes
+
+teste-atestado-teste:  ## atestado fictício em PDF (regras, PDF e rotas; as rotas precisam do núcleo no ar)
+	$(PYTEST) testes/atestado_teste
 
 teste-integracao:
 	$(PYTEST) testes/integracao

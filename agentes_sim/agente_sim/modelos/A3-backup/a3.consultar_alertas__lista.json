@@ -1,0 +1,45 @@
+{
+  "status": "OK",
+  "estado_proposto": null,
+  "payload": {
+    "alertas": [
+      {
+        "id_alerta": 1,
+        "codigo": "A3.1",
+        "prioridade": "ALTA",
+        "motivo": "Ponto registrado durante o afastamento"
+      },
+      {
+        "id_alerta": 26,
+        "codigo": "A3.4",
+        "prioridade": "ALTA",
+        "motivo": "Solicitação de EPI parada há 50 h"
+      }
+    ]
+  },
+  "saidas": [
+    {
+      "tipo": "mensagem",
+      "para": {
+        "perfil": "{{perfil}}",
+        "id_colaborador": null
+      },
+      "nivel_detalhe": "pseudonimizado",
+      "titulo": "Alertas abertos (exemplo)",
+      "texto": "Há 2 alertas de prioridade alta: ponto durante afastamento e solicitação de EPI parada.",
+      "fontes": [],
+      "canais_sugeridos": [
+        "painel"
+      ],
+      "agendar_para": null,
+      "sensivel": false
+    }
+  ],
+  "eventos": [],
+  "decisao": {
+    "motivo": "Agente simulado: lista de alertas",
+    "usou_llm": false,
+    "confianca": 1.0,
+    "modelo": null
+  }
+}

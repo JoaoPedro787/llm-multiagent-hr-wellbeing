@@ -5,6 +5,8 @@
 <div class="mx-auto max-w-2xl">
   <h1 class="titulo">Registrar ausência</h1>
   <p class="mb-4 text-sm text-slate-500">Funciona mesmo sem o assistente. <strong>Não informe doença nem CID</strong> — só as datas e quem atendeu.</p>
+  {% if atestado_teste_habilitado() %}<p class="mb-4 text-sm"><a href="/atestado-teste" class="btn-secundario">{{ icone("texto", "h-4 w-4") }} Gerar atestado de teste</a>
+    <span class="text-xs text-slate-500">PDF fictício para testar o envio (só neste ambiente de testes).</span></p>{% endif %}
   {% if erro %}<div role="alert" class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">{{ erro }}</div>{% endif %}
   <form method="post" action="/ausencia" enctype="multipart/form-data" class="cartao p-5 sm:p-6" data-passos>
     <input type="hidden" name="csrf" value="{{ csrf }}">

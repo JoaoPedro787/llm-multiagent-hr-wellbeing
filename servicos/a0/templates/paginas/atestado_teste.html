@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "componentes/icones.html" import icone %}
+{% block titulo %}Gerar atestado de teste{% endblock %}
+{% block conteudo %}
+<div class="mx-auto max-w-2xl">
+  <h1 class="titulo">Gerar atestado de teste</h1>
+  <p class="mb-4 text-sm text-slate-500">Cria um PDF <strong>fictício</strong> para testar o envio, a leitura (OCR) e o A1. O documento sai com o carimbo
+    “{{ carimbo }}” em todas as páginas e não é enviado a ninguém: depois de baixar, envie pelo
+    <a href="/chat" class="link">chat</a> ou por <a href="/ausencia" class="link">Registrar ausência</a>, se quiser.</p>
+  {% if erro %}<div role="alert" class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">{{ erro }}</div>{% endif %}
+  <form method="post" action="/atestado-teste/pdf" class="cartao space-y-4 p-5 sm:p-6">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div>
+      <label class="rotulo" for="at-nome">Nome do colaborador</label>
+      <input id="at-nome" class="campo bg-slate-100 dark:bg-slate-700" value="{{ dados.nome }}" readonly aria-readonly="true" tabindex="-1">
+      <p class="mt-1 text-xs text-slate-500">Vem da sua sessão e não pode ser mudado.</p>
+    </div>
+    <div>
+      <label class="rotulo" for="at-emissor">Emissor</label>
+      <input id="at-emissor" class="campo bg-slate-100 dark:bg-slate-700" value="{{ emissor }} (fictício)" readonly aria-readonly="true" tabindex="-1">
+    </div>
+    <fieldset>
+      <legend class="rotulo">Período do afastamento</legend>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div><label class="rotulo text-xs" for="at-inicio">Início</label><input id="at-inicio" type="date" name="inicio" value="{{ f.inicio }}" required class="campo"></div>
+        <div><label class="rotulo text-xs" for="at-fim">Fim</label><input id="at-fim" type="date" name="fim" value="{{ f.fim }}" required class="campo"></div>
+      </div>
+      <p class="mt-1 text-xs text-slate-500">A duração é calculada no servidor. O motivo é um cenário de teste sorteado, sem doença.</p>
+    </fieldset>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn-primario">{{ icone("arquivo_mais", "h-4 w-4") }} Baixar PDF</button>
+      <a href="/atestados" class="btn-secundario">Voltar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

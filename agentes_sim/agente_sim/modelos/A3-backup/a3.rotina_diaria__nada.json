@@ -1,0 +1,13 @@
+{
+  "status": "OK",
+  "estado_proposto": null,
+  "payload": {},
+  "saidas": [],
+  "eventos": [],
+  "decisao": {
+    "motivo": "Agente simulado: nada a fazer hoje",
+    "usou_llm": false,
+    "confianca": 1.0,
+    "modelo": null
+  }
+}

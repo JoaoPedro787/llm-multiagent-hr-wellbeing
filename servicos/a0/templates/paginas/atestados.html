@@ -5,7 +5,10 @@
 {% block conteudo %}
 <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
   <div><h1 class="titulo">Meus atestados</h1><p class="text-sm text-slate-500">A situação de cada registro, o que o RH decidiu e o prazo do original.</p></div>
-  <a href="/ausencia" class="btn-primario">{{ icone("arquivo_mais", "h-4 w-4") }} Registrar ausência</a>
+  <div class="flex flex-wrap gap-2">
+    {% if atestado_teste_habilitado() %}<a href="/atestado-teste" class="btn-secundario">{{ icone("texto", "h-4 w-4") }} Gerar atestado de teste</a>{% endif %}
+    <a href="/ausencia" class="btn-primario">{{ icone("arquivo_mais", "h-4 w-4") }} Registrar ausência</a>
+  </div>
 </div>
 {% if not casos %}
 <div class="cartao flex flex-col items-center gap-2 p-10 text-center text-slate-500">{{ icone("prancheta", "h-12 w-12 opacity-40") }}<p>Você ainda não registrou nenhum atestado pelo SinergIA.</p><a href="/ausencia" class="link">Registrar agora</a></div>

@@ -1,0 +1,31 @@
+{
+  "status": "OK",
+  "estado_proposto": null,
+  "payload": {},
+  "saidas": [
+    {
+      "tipo": "mensagem",
+      "para": {
+        "perfil": "COLABORADOR",
+        "id_colaborador": "{{id_colaborador}}"
+      },
+      "nivel_detalhe": "individual",
+      "titulo": "{{titulo_evento}}",
+      "texto": "{{texto_evento}}",
+      "fontes": [],
+      "canais_sugeridos": [
+        "painel",
+        "email"
+      ],
+      "agendar_para": null,
+      "sensivel": false
+    }
+  ],
+  "eventos": [],
+  "decisao": {
+    "motivo": "Agente simulado: aviso do evento",
+    "usou_llm": false,
+    "confianca": 1.0,
+    "modelo": null
+  }
+}
