@@ -34,12 +34,22 @@ def _codigo_valido(codigo: str, agente: str, con) -> dict | None:
                        AND (reutilizavel OR usado_em IS NULL)""", con, h=seguranca.sha256(codigo), a=agente)
 
 
+def _validar_prefixo(bruto: str | None) -> str:
+    prefixo = (bruto or "").strip().rstrip("/")
+    if not prefixo:
+        return ""
+    if not prefixo.startswith("/") or ".." in prefixo or any(c in prefixo for c in (" ", "?", "#")):
+        raise CadastroRecusado("prefixo de endereço inválido")
+    return prefixo
+
+
 def registrar(codigo: str, cartao: dict, endereco: dict) -> dict:
     agente = str(cartao.get("agente", ""))
     if agente not in ("A1", "A2", "A3"):
         raise CadastroRecusado("cartão sem agente válido (A1, A2 ou A3)")
     host, porta = endereco.get("host"), endereco.get("porta")
     esquema = endereco.get("esquema", "http")
+    prefixo = _validar_prefixo(endereco.get("prefixo"))
     if not host or not isinstance(porta, int) or esquema not in ("http", "https"):
         raise CadastroRecusado("endereço incompleto: {esquema, host, porta}")
     with bd.transacao() as con:
@@ -51,9 +61,9 @@ def registrar(codigo: str, cartao: dict, endereco: dict) -> dict:
             raise CadastroRecusado("código de registro inválido, vencido ou já usado")
         token = seguranca.aleatorio(32)
         bd.executar("""UPDATE configuracao.agente SET situacao = 'AGUARDANDO_APROVACAO', esquema = :e, host = :h, porta = :p,
-                       token_cifrado = :t, cartao = CAST(:c AS jsonb), versao_agente = :v, ultimo_sinal = now(),
+                       prefixo = :px, token_cifrado = :t, cartao = CAST(:c AS jsonb), versao_agente = :v, ultimo_sinal = now(),
                        cadastrado_em = now(), aprovado_por = NULL, aprovado_em = NULL, nome = COALESCE(:n, nome)
-                       WHERE agente = :a""", con, e=esquema, h=host, p=porta, t=cifrar(token),
+                       WHERE agente = :a""", con, e=esquema, h=host, p=porta, px=prefixo, t=cifrar(token),
                     c=json.dumps(cartao, ensure_ascii=False), v=cartao.get("versao"), n=cartao.get("nome"), a=agente)
         if not cod["reutilizavel"]:
             bd.executar("UPDATE configuracao.codigo_registro SET usado_em = now(), usado_por = :a WHERE id_codigo = :i", con,
@@ -104,8 +114,8 @@ def reativar(agente: str, quem: str) -> None:
         auditoria.historico(quem, "agente", "reativar", chave=agente, depois={"situacao": "AGUARDANDO_APROVACAO"}, con=con)
 
 
-CAMPOS_EDITAVEIS = ("modo", "esquema", "host", "porta", "verificar_certificado", "caminho_certificado", "tempo_limite_s",
-                    "tempo_limite_assincrono_min", "tentativas")
+CAMPOS_EDITAVEIS = ("modo", "esquema", "host", "porta", "prefixo", "verificar_certificado", "caminho_certificado",
+                    "tempo_limite_s", "tempo_limite_assincrono_min", "tentativas")
 
 
 def editar(agente: str, campos: dict, quem: str) -> None:
@@ -128,9 +138,62 @@ def gerar_codigo(quem: str, agente: str | None, validade_h: int = 24) -> str:
     return codigo
 
 
+def registrar_embutido(
+    agente: str,
+    cartao: dict,
+    porta: int,
+    prefixo: str,
+    *,
+    auto_aprovar: bool = True,
+) -> str:
+    """Registra (ou atualiza) um agente rodando embutido no mesmo processo ASGI do Backend."""
+    px = _validar_prefixo(prefixo)
+    token = seguranca.aleatorio(32)
+    situacao_nova = "APROVADO" if auto_aprovar else "AGUARDANDO_APROVACAO"
+    with bd.transacao() as con:
+        atual = bd.linha("SELECT * FROM configuracao.agente WHERE agente = :a FOR UPDATE", con, a=agente)
+        if atual and atual["situacao"] == "DESATIVADO":
+            # Mantém desativado se o admin explicitamente desativou o agente no painel.
+            situacao_nova = "DESATIVADO"
+        elif atual and not auto_aprovar:
+            situacao_nova = atual["situacao"]
+        aprovado_por = "sistema:embutido" if situacao_nova == "APROVADO" else None
+        bd.executar(
+            """UPDATE configuracao.agente
+               SET modo = 'EMBUTIDO', esquema = 'http', host = '127.0.0.1', porta = :p, prefixo = :px,
+                   token_cifrado = :t, cartao = CAST(:c AS jsonb), versao_agente = :v,
+                   situacao = :s, ultimo_sinal = now(), cadastrado_em = COALESCE(cadastrado_em, now()),
+                   aprovado_por = COALESCE(:ap, aprovado_por),
+                   aprovado_em = CASE WHEN :s = 'APROVADO' THEN COALESCE(aprovado_em, now()) ELSE aprovado_em END,
+                   nome = COALESCE(:n, nome)
+               WHERE agente = :a""",
+            con,
+            p=porta,
+            px=px,
+            t=cifrar(token),
+            c=json.dumps(cartao, ensure_ascii=False),
+            v=cartao.get("versao"),
+            s=situacao_nova,
+            ap=aprovado_por,
+            n=cartao.get("nome"),
+            a=agente,
+        )
+    return token
+
+
+def renovar_sinais(agentes: list[str]) -> None:
+    if not agentes:
+        return
+    bd.executar("UPDATE configuracao.agente SET ultimo_sinal = now() WHERE agente = ANY(:ags)", ags=list(agentes))
+
+
 def token(agente: str) -> str:
     return decifrar(bd.valor("SELECT token_cifrado FROM configuracao.agente WHERE agente = :a", a=agente))
 
 
 def url_base(ag: dict) -> str:
-    return f"{ag['esquema']}://{ag['host']}:{ag['porta']}"
+    esquema, host, porta = ag["esquema"], ag["host"], ag["porta"]
+    padrao = (esquema == "http" and porta == 80) or (esquema == "https" and porta == 443)
+    base = f"{esquema}://{host}" if padrao else f"{esquema}://{host}:{porta}"
+    prefixo = (ag.get("prefixo") or "").rstrip("/")
+    return f"{base}{prefixo}"

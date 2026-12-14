@@ -10,13 +10,15 @@ from contextlib import contextmanager
 from functools import lru_cache
 
 from sinergia_comum.bd import criar_engine
+from sinergia_comum.config import carregar
 from sinergia_observabilidade import rastreado
 from sqlalchemy import Connection, Engine, text
 
 
 @lru_cache(maxsize=1)
 def engine() -> Engine:
-    return criar_engine("a0_orquestrador", pool_size=10, max_overflow=20)
+    cfg = carregar()
+    return criar_engine("a0_orquestrador", pool_size=cfg.db_pool_size, max_overflow=cfg.db_max_overflow)
 
 
 @contextmanager

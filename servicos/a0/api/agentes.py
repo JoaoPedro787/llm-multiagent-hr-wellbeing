@@ -5,13 +5,11 @@ Autenticação por `Authorization: Bearer <token do agente>` (sem sessão nem CS
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse
 from sinergia_comum.config import carregar
 
-from .. import bd, seguranca
+from .. import arquivos, bd, seguranca
 from ..agentes import cadastro, resultados
 
 rotas = APIRouter(tags=["agentes"])
@@ -68,7 +66,7 @@ def baixar_arquivo(id_arquivo: int, token: str = ""):
     a = bd.linha("SELECT * FROM orquestracao.arquivo WHERE id_arquivo = :i", i=id_arquivo)
     if not a:
         return JSONResponse({"erro": "arquivo não encontrado"}, status_code=404)
-    caminho = Path(carregar().pasta_arquivos) / a["caminho"]
+    caminho = arquivos.caminho_arquivo(a["caminho"])
     if not caminho.is_file():
         return JSONResponse({"erro": "arquivo sumiu do volume"}, status_code=404)
     return FileResponse(caminho, media_type=a["mime"], filename=a["nome_original"])

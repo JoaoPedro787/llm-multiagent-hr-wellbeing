@@ -11,6 +11,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
+from sinergia_comum.config import carregar
 from sinergia_comum.tempo import FUSO
 
 from .. import auditoria, fundo
@@ -32,8 +33,12 @@ def abrir_teste(id_oferta: int, request: Request, u: dict = Depends(exigir("COLA
         return com_aviso(RedirectResponse("/chat", status_code=303), "info", "Este teste já foi enviado ou não está mais disponível.")
     except a3.A3Indisponivel:
         return com_aviso(RedirectResponse("/chat", status_code=303), "erro", "O teste está indisponível agora. Tente de novo em alguns minutos.")
-    base = (os.environ.get("SINERGIA_URL_FORMULARIO") or "").rstrip("/") or (
-        f"{request.url.scheme}://{request.url.hostname}:{os.environ.get('A3_FORMULARIO_PORTA') or 8200}")
+    base = (os.environ.get("SINERGIA_URL_FORMULARIO") or "").rstrip("/")
+    if not base:
+        if carregar().backend_modo_unificado:
+            base = "/formulario-estresse"
+        else:
+            base = f"{request.url.scheme}://{request.url.hostname}:{os.environ.get('A3_FORMULARIO_PORTA') or 8200}"
     return RedirectResponse(f"{base}/?t={token}", status_code=303, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 

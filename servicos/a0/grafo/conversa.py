@@ -24,6 +24,7 @@ import sinergia_observabilidade as obs
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 from sinergia_comum.bd import url_psycopg
+from sinergia_comum.config import carregar
 from sinergia_comum.protecao import remover_dados_sensiveis
 
 from .. import bd, llm, modelos_mensagem
@@ -427,15 +428,26 @@ def construir(checkpointer=None):
 
 
 # ============================================================================ ciclo de vida e uso
+def _configurar_conexao_langgraph(con) -> None:
+    con.execute("SET search_path TO langgraph, public")
+
+
 def iniciar() -> None:
     global _grafo, _pool
     from langgraph.checkpoint.postgres import PostgresSaver
     from psycopg.rows import dict_row
     from psycopg_pool import ConnectionPool
 
-    _pool = ConnectionPool(conninfo=url_psycopg("a0_orquestrador"), min_size=1, max_size=8, open=True,
-                           kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row,
-                                   "options": "-c search_path=langgraph"})
+    cfg = carregar()
+    kwargs = {"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row}
+    pool_kw: dict = {"min_size": 1, "max_size": cfg.langgraph_pool_max, "open": True, "kwargs": kwargs}
+    if cfg.banco_gerenciado:
+        # Neon Pooler e alguns poolers gerenciados rejeitam `options=-c search_path=...` no startup packet.
+        pool_kw["configure"] = _configurar_conexao_langgraph
+    else:
+        kwargs["options"] = "-c search_path=langgraph"
+
+    _pool = ConnectionPool(conninfo=url_psycopg("a0_orquestrador", direta=True), **pool_kw)
     saver = PostgresSaver(_pool)
     saver.setup()
     _grafo = construir(saver)

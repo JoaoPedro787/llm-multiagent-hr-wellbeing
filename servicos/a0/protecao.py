@@ -42,9 +42,12 @@ class Indisponivel(Exception):
 
 
 def _presidio(caminho: str, corpo: dict | None = None, tempo_s: float = 5):
+    base = (os.environ.get("PRESIDIO_URL") or URL).rstrip("/")
+    token = os.environ.get("PRESIDIO_TOKEN", "").strip()
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
     try:
         with httpx.Client(timeout=tempo_s, transport=transporte) as c:
-            r = c.post(URL + caminho, json=corpo) if corpo is not None else c.get(URL + caminho)
+            r = c.post(base + caminho, json=corpo, headers=headers) if corpo is not None else c.get(base + caminho, headers=headers)
         r.raise_for_status()
         return r.json()
     except (httpx.HTTPError, ValueError) as exc:
