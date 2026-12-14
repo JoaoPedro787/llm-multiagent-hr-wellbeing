@@ -1,0 +1,26 @@
+# Proxy BFF + CDN local para o Frontend containerizado (Caddy 2).
+# Variável esperada: BACKEND_URL (ex.: http://backend:8000 ou https://api.exemplo.com)
+
+:{$PORT:8080} {
+  @bloqueados path /_agentes/* /_protecao/*
+  respond @bloqueados `{"erro":"rota interna restrita"}` 403
+
+  handle /static/* {
+    root * /srv/public
+    header Cache-Control "public, max-age=3600"
+    file_server
+  }
+
+  handle /formulario-estresse/static/* {
+    root * /srv/public
+    header Cache-Control "public, max-age=3600"
+    file_server
+  }
+
+  handle {
+    reverse_proxy {$BACKEND_URL} {
+      header_up X-Forwarded-Proto {http.request.scheme}
+      header_up X-Forwarded-Host {http.request.host}
+    }
+  }
+}
