@@ -22,11 +22,10 @@ from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
 
-from sinergia_contratos import Erro, Resultado, Tarefa
-
 from .acoes import acompanhar_afastamento, orientar_epi, responder
 from .acoes.comum import Dependencias, Parcial
 from .config import ConfigA2
+from .contratos import Erro, Resultado, Tarefa
 from .llm.cliente import ClienteGroq, ClienteLLM
 from .rag.embeddings import Embedder, criar_embedder
 from .rag.recuperador import Recuperador
@@ -77,7 +76,12 @@ class AgenteA2:
     ):
         self.config = config or ConfigA2()
         embedder = embedder or criar_embedder(
-            self.config.embeddings_provedor, self.config.embeddings_modelo, self.config.embeddings_dim
+            self.config.embeddings_provedor,
+            self.config.embeddings_modelo,
+            self.config.embeddings_dim,
+            url_base=self.config.embeddings_url_base,
+            api_key=self.config.embeddings_api_key,
+            timeout_s=self.config.embeddings_timeout_s,
         )
         if store is None:
             if self.config.store == "pgvector":

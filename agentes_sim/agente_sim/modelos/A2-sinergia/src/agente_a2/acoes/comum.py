@@ -8,9 +8,8 @@ from datetime import date, datetime, time
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from sinergia_contratos import Decisao, Destinatario, Evento, Fonte, Saida, Tarefa
-
 from ..config import ConfigA2
+from ..contratos import Decisao, Destinatario, Evento, Fonte, Saida, Tarefa
 from ..llm.cliente import ClienteLLM
 from ..rag.chunking import Trecho
 from ..rag.recuperador import Recuperador

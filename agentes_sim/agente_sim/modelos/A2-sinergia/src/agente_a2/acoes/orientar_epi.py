@@ -16,8 +16,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from sinergia_contratos import Decisao, Saida, Tarefa
-
+from ..contratos import Decisao, Saida, Tarefa
 from .comum import Dependencias, Parcial, agora, fontes_de, iso, mais_horas, no_horario, para_colaborador
 
 MODELOS = {

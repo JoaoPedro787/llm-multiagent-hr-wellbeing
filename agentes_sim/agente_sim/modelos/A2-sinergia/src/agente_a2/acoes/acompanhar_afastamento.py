@@ -18,8 +18,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from sinergia_contratos import Decisao, Saida, Tarefa
-
+from ..contratos import Decisao, Saida, Tarefa
 from .comum import Dependencias, Parcial, agora, fontes_de, iso, no_horario, para_colaborador, primeiro_nome
 
 DIAS_SEMANA = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]

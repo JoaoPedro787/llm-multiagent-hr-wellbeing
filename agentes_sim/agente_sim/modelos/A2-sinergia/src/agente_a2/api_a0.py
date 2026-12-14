@@ -23,12 +23,10 @@ from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from sinergia_contratos import Tarefa
-from sinergia_contratos.modelos import Correlacao
-
 from . import __version__
 from .agente import PENDENTES, criar_agente_a2
 from .config import RAIZ
+from .contratos import Correlacao, Tarefa
 
 log = logging.getLogger(__name__)
 ACOES_A0 = {"a2.responder"} | PENDENTES

@@ -25,7 +25,7 @@ class ConfigA2:
     llm_temperatura: float = field(default_factory=lambda: _float("LLM_TEMPERATURA", 0.1))
     llm_timeout_s: float = field(default_factory=lambda: _float("LLM_TIMEOUT_S", 20))
 
-    # Embeddings: "sentence_transformers" (padrão) ou "hashing" (testes, sem download)
+    # Embeddings: "sentence_transformers" (padrão local), "api" (OpenAI-compatible) ou "hashing" (sem download)
     embeddings_provedor: str = field(default_factory=lambda: _env("EMBEDDINGS_PROVEDOR", "sentence_transformers"))
     embeddings_modelo: str = field(
         default_factory=lambda: _env(
@@ -33,6 +33,11 @@ class ConfigA2:
         )
     )
     embeddings_dim: int = field(default_factory=lambda: int(_env("EMBEDDINGS_DIM", "384")))
+    embeddings_url_base: str = field(
+        default_factory=lambda: _env("EMBEDDINGS_URL_BASE", "https://api.openai.com/v1")
+    )
+    embeddings_api_key: str = field(default_factory=lambda: _env("EMBEDDINGS_API_KEY", ""))
+    embeddings_timeout_s: float = field(default_factory=lambda: _float("EMBEDDINGS_TIMEOUT_S", 20))
 
     # Armazenamento do índice: "memoria" (arquivo local) ou "pgvector"
     store: str = field(default_factory=lambda: _env("RAG_STORE", "memoria"))

@@ -28,8 +28,7 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, Field
 
-from sinergia_contratos import Decisao, Evento, Saida, Tarefa
-
+from ..contratos import Decisao, Evento, Saida, Tarefa
 from ..guardrails import textos
 from ..guardrails.entrada import analisar, neutralizar_contexto
 from ..guardrails.saida import (RelatoEPI, RespostaLLM, fundamentacao, limpar_formato, validar,
