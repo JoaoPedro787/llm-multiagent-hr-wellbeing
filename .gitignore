@@ -14,6 +14,8 @@ agentes_sim/agente_sim/static/css/app.css
 .env
 .env.*
 !.env.example
+!.env.nuvem.example
+frontend/public/
 *.pem
 *.key
 *.dump
