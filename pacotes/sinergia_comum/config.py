@@ -49,6 +49,42 @@ class Config:
     pasta_backups: str = field(default_factory=lambda: _env("PASTA_BACKUPS", "/dados/backups"))
     agendador_ativo: bool = field(default_factory=lambda: _env("AGENDADOR_ATIVO", "1") == "1")
 
+    # Banco gerenciado (Supabase / Neon) e deploy web em 3 frentes
+    database_url: str = field(default_factory=lambda: _env("DATABASE_URL", ""))
+    database_url_direta: str = field(default_factory=lambda: _env("DATABASE_URL_DIRETA", ""))
+    db_modo: str = field(
+        default_factory=lambda: _env("DB_MODO") or ("gerenciado" if _env("DATABASE_URL") else "papeis")
+    )
+    db_sslmode: str = field(default_factory=lambda: _env("DB_SSLMODE", ""))
+    db_pool_size: int = field(
+        default_factory=lambda: int(_env("DB_POOL_SIZE") or ("5" if (_env("DB_MODO") == "gerenciado" or _env("DATABASE_URL")) else "10"))
+    )
+    db_max_overflow: int = field(
+        default_factory=lambda: int(_env("DB_MAX_OVERFLOW") or ("10" if (_env("DB_MODO") == "gerenciado" or _env("DATABASE_URL")) else "20"))
+    )
+    langgraph_pool_max: int = field(
+        default_factory=lambda: int(_env("LANGGRAPH_POOL_MAX") or ("4" if (_env("DB_MODO") == "gerenciado" or _env("DATABASE_URL")) else "8"))
+    )
+
+    # SMTP resiliente para nuvem
+    smtp_modo: str = field(default_factory=lambda: _env("SMTP_MODO", "smtp").lower())
+    smtp_usuario: str = field(default_factory=lambda: _env("SMTP_USUARIO", ""))
+    smtp_senha: str = field(default_factory=lambda: _env("SMTP_SENHA", ""))
+    smtp_tls: bool = field(default_factory=lambda: _env("SMTP_TLS", "0") == "1")
+
+    # Backend unificado e proteção
+    porta: int = field(default_factory=lambda: int(_env("PORT") or _env("PORTA") or "8000"))
+    modo_app: str = field(default_factory=lambda: _env("SINERGIA_MODO_APP", "completo").lower())
+    backend_modo_unificado: bool = field(default_factory=lambda: _env("BACKEND_MODO_UNIFICADO", "0") == "1")
+    agentes_perfil: str = field(default_factory=lambda: _env("AGENTES_PERFIL", "enxuto").lower())
+    agentes_auto_aprovar: bool = field(default_factory=lambda: _env("AGENTES_AUTO_APROVAR", "1") == "1")
+    presidio_embutido: bool = field(default_factory=lambda: _env("PRESIDIO_EMBUTIDO", "0") == "1")
+    presidio_token: str = field(default_factory=lambda: _env("PRESIDIO_TOKEN", ""))
+
+    @property
+    def banco_gerenciado(self) -> bool:
+        return self.db_modo == "gerenciado"
+
     @property
     def desenvolvimento(self) -> bool:
         return self.ambiente == "desenvolvimento"
