@@ -59,9 +59,11 @@ def enviar(token, respostas, modo):
 
 
 def url_chat(requisicao):
-    """Endereço do chat: o configurado ou o mesmo computador por onde a pessoa abriu o formulário."""
+    """Endereço do chat: o configurado, relativo (quando montado sob prefixo) ou o host da requisição."""
     base = os.environ.get("SINERGIA_URL_PUBLICA", "").rstrip("/")
     if not base:
+        if getattr(requisicao, "script_root", ""):
+            return "/chat"
         nome = requisicao.host.rsplit(":", 1)[0] if not requisicao.host.endswith("]") else requisicao.host
         base = f"{requisicao.scheme}://{nome}:{os.environ.get('A0_PORTA_PUBLICA', '8000')}"
     return base + "/chat"

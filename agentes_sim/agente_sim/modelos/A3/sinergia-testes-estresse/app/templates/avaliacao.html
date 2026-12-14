@@ -24,7 +24,7 @@
   {% if modo_chat %}<p class="nota">O teste é voluntário. Suas respostas não ficam guardadas. Ao terminar, volte ao chat do SinergIA para ver o resultado.</p>{% else %}<p class="nota">O resultado é uma estimativa preditiva, não um diagnóstico clínico. <a href="{{ url_for('sobre') }}">Saiba como a aplicação funciona</a>.</p>{% endif %}
 </section>
 
-<form id="form-avaliacao" class="avaliacao" novalidate{% if modo_chat %} data-token="{{ token }}"{% endif %}>
+<form id="form-avaliacao" class="avaliacao" data-base-url="{{ request.script_root }}" novalidate{% if modo_chat %} data-token="{{ token }}"{% endif %}>
   <div class="progresso-fixo" aria-live="polite">
     <div class="progresso-info">
       <span id="progresso-texto">0 de 8 perguntas prioritárias respondidas</span>

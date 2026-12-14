@@ -12,9 +12,10 @@
   const perguntas = Array.from(form.querySelectorAll(".pergunta"));
   const obrigatorias = perguntas.filter((p) => p.hasAttribute("data-obrigatoria"));
   const complementares = perguntas.filter((p) => !p.hasAttribute("data-obrigatoria"));
+  const baseUrl = (form.dataset.baseUrl || "").replace(/\/$/, "");
   const token = form.dataset.token; // só quando o teste foi aberto pelo chat
   const rotuloBotao = botao.textContent;
-  if (token) history.replaceState(null, "", "/"); // o token não fica no histórico do navegador
+  if (token) history.replaceState(null, "", `${baseUrl}/`); // o token não fica no histórico do navegador
   const CIRC = 2 * Math.PI * 62;
 
   const valorDe = (p) => {
@@ -117,16 +118,16 @@
     try {
       const modo = toggle.checked ? "detalhada" : "simplificada";
       if (token) {
-        const r = await fetch("/api/enviar", {
+        const r = await fetch(`${baseUrl}/api/enviar`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ token, respostas, modo }),
         });
         if (!r.ok) throw new Error((await r.json()).erro || "Não foi possível enviar.");
-        window.location.replace("/concluido");
+        window.location.replace(`${baseUrl}/concluido`);
         return;
       }
-      const r = await fetch("/api/prever", {
+      const r = await fetch(`${baseUrl}/api/prever`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ respostas, modo }),
