@@ -1,0 +1,83 @@
+# Blueprint de deploy para o Render (também serve de referência para Railway e Fly.io).
+# Frente 2: Backend Unificado (+ serviço auxiliar opcional de Presidio).
+# Frente 3 (Supabase / Neon) e Frente 1 (Vercel / Cloudflare) são configuradas fora deste arquivo.
+
+services:
+  - type: web
+    name: sinergia-backend
+    runtime: docker
+    dockerfilePath: ./docker/backend.Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /saude
+    preDeployCommand: python -m db_init
+    envVars:
+      - key: AMBIENTE
+        value: producao
+      - key: TZ
+        value: America/Sao_Paulo
+      - key: DB_MODO
+        value: gerenciado
+      - key: DB_SSLMODE
+        value: require
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_DIRETA
+        sync: false
+      - key: BACKEND_MODO_UNIFICADO
+        value: "1"
+      - key: AGENTES_PERFIL
+        value: enxuto
+      - key: AGENTES_AUTO_APROVAR
+        value: "1"
+      - key: SINERGIA_MODO_APP
+        value: completo
+      - key: CHAVE_MESTRA
+        sync: false
+      - key: SEGREDO_SESSAO
+        sync: false
+      - key: A3_SEGREDO_FORMULARIO
+        sync: false
+      - key: SINERGIA_URL_PUBLICA
+        sync: false
+      - key: A0_URL_PUBLICA
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: EMBEDDINGS_PROVEDOR
+        value: api
+      - key: EMBEDDINGS_URL_BASE
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: EMBEDDINGS_API_KEY
+        sync: false
+      - key: EMBEDDINGS_MODELO
+        value: gemini-embedding-001
+      - key: EMBEDDINGS_DIM
+        value: "768"
+      - key: SMTP_MODO
+        value: log
+      - key: PROTECAO_DADOS
+        value: "0"
+      - key: PRESIDIO_URL
+        sync: false
+      - key: PRESIDIO_TOKEN
+        sync: false
+      - key: OBS_LANGFUSE
+        value: "0"
+      - key: LANGFUSE_BASE_URL
+        value: https://cloud.langfuse.com
+      - key: LANGFUSE_PUBLIC_KEY
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
+
+  # Serviço auxiliar opcional (descomente se ativar PROTECAO_DADOS=1 com Presidio + spaCy PT-BR dedicado):
+  # - type: pserv
+  #   name: sinergia-presidio
+  #   runtime: docker
+  #   dockerfilePath: ./docker/presidio.Dockerfile
+  #   dockerContext: .
+  #   plan: starter
+  #   envVars:
+  #     - key: PRESIDIO_TOKEN
+  #       sync: false

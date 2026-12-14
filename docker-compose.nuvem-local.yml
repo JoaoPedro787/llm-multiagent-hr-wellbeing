@@ -1,0 +1,85 @@
+# SinergIA 2 — validação local isolada das 3 frentes (Frontend + Backend Unificado + Banco Gerenciado).
+# Projeto e portas próprios (18080 / 18000 / 15432) para não conflitar com o docker-compose.yml ativo.
+#
+# Uso com Supabase/Neon no .env.nuvem:
+#   docker compose -f docker-compose.nuvem-local.yml --env-file .env.nuvem up --build
+#
+# Uso 100% offline com banco de laboratório local:
+#   docker compose -f docker-compose.nuvem-local.yml --env-file .env.nuvem --profile db-local up --build
+name: sinergia2-nuvem
+
+services:
+  db-local:
+    image: postgres:16
+    profiles: [db-local]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-1234}
+      POSTGRES_DB: ${DB_NOME:-sinergia}
+      TZ: America/Sao_Paulo
+      PGTZ: America/Sao_Paulo
+    ports: ["127.0.0.1:15432:5432"]
+    volumes: [nuvem_pg_dados:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${DB_NOME:-sinergia}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  presidio:
+    image: sinergia2-presidio:nuvem
+    profiles: [presidio]
+    build: { context: ., dockerfile: docker/presidio.Dockerfile }
+    environment:
+      PORT: "8300"
+      PRESIDIO_TOKEN: ${PRESIDIO_TOKEN:-token-presidio-local}
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 1g
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8300/saude', timeout=3)"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+
+  backend:
+    image: sinergia2-backend:nuvem
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+      args:
+        BACKEND_PERFIL: ${BACKEND_PERFIL:-enxuto}
+    env_file:
+      - path: .env.nuvem
+        required: false
+    environment:
+      PORT: "8000"
+      RODAR_DB_INIT_NO_BOOT: ${RODAR_DB_INIT_NO_BOOT:-1}
+      BACKEND_MODO_UNIFICADO: "1"
+      PASTA_ARQUIVOS: /dados/arquivos
+      PASTA_BACKUPS: /dados/backups
+    ports: ["127.0.0.1:18000:8000"]
+    volumes: [nuvem_arquivos:/dados/arquivos, nuvem_backups:/dados/backups]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/saude"]
+      interval: 10s
+      timeout: 4s
+      retries: 20
+
+  frontend:
+    image: sinergia2-frontend:nuvem
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    environment:
+      PORT: "8080"
+      BACKEND_URL: ${BACKEND_URL:-http://backend:8000}
+    ports: ["127.0.0.1:18080:8080"]
+    depends_on:
+      backend: { condition: service_healthy }
+
+volumes:
+  nuvem_pg_dados:
+  nuvem_arquivos:
+  nuvem_backups:
