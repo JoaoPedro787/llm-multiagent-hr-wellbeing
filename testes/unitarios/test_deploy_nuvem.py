@@ -219,11 +219,12 @@ def test_criar_app_modos_e_bloqueio_rotas_internas(monkeypatch):
     assert "/entrar" not in rotas_api
 
 
-def test_embutidos_carrega_agentes_reais_sem_conflito_de_contratos(monkeypatch):
+def test_embutidos_carrega_agentes_reais_sem_conflito_de_contratos(monkeypatch, tmp_path):
     from a0 import embutidos
 
     monkeypatch.setenv("EMBEDDINGS_PROVEDOR", "hashing")
-    monkeypatch.setenv("PASTA_DADOS", "/tmp/sinergia/test_a3_dados")
+    monkeypatch.setenv("PASTA_DADOS", str(tmp_path / "a3_dados"))
+    monkeypatch.setenv("RAG_INDICE_LOCAL", str(tmp_path / "a2_indice"))
     app_a1, _ = embutidos._carregar_a1("enxuto", 8000)
     app_a2, _ = embutidos._carregar_a2("enxuto")
     res_a3 = embutidos._carregar_a3(8000)
@@ -254,3 +255,31 @@ def test_formulario_a3_montado_em_subcaminho():
 
     r_q = c.get("/formulario-estresse/api/questionario")
     assert r_q.status_code == 200 and "obrigatorias" in r_q.json()
+
+
+def test_a2_garantir_indice_memoria_auto_ingere_e_reingere_se_dim_divergir(tmp_path):
+    from datetime import date
+
+    a2_raiz = RAIZ / "agentes_sim" / "agente_sim" / "modelos" / "A2-sinergia"
+    a2_src = str(a2_raiz / "src")
+    if a2_src not in sys.path:
+        sys.path.append(a2_src)
+    from agente_a2.rag.embeddings import HashingEmbedder
+    from agente_a2.rag.ingestao import garantir_indice_memoria
+    from agente_a2.rag.stores import StoreMemoria
+
+    pasta_bases = a2_raiz / "bases_pdf"
+    store = StoreMemoria(tmp_path / "idx")
+    assert not store.bases_vigentes(date.today())
+
+    rel1 = garantir_indice_memoria(store, HashingEmbedder(16), pasta_bases)
+    assert rel1 is not None and len(store.bases_vigentes(date.today())) == 4
+    assert len(store.trechos_vigentes(date.today())[0].embedding) == 16
+
+    # Segunda chamada com mesma dimensão não reingere.
+    assert garantir_indice_memoria(store, HashingEmbedder(16), pasta_bases) is None
+
+    # Dimensão diferente (ex.: 16 -> 32) limpa e reingere automaticamente.
+    rel2 = garantir_indice_memoria(store, HashingEmbedder(32), pasta_bases)
+    assert rel2 is not None
+    assert len(store.trechos_vigentes(date.today())[0].embedding) == 32

@@ -14,6 +14,7 @@ import hashlib
 import math
 import os
 import re
+import time
 from typing import Any, Protocol
 
 from ..texto import dobrar
@@ -91,7 +92,12 @@ class ApiEmbedder:
         t = self._transporte if self._transporte is not None else transporte_http
         headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
         with httpx.Client(timeout=self._timeout_s, transport=t) as cli:
-            resp = cli.post(self._url, json=corpo, headers=headers)
+            for tentativa in range(4):
+                resp = cli.post(self._url, json=corpo, headers=headers)
+                if resp.status_code not in (429, 503) or tentativa == 3 or t is not None:
+                    break
+                atraso = min(float(resp.headers.get("Retry-After") or (2**tentativa)), 10.0)
+                time.sleep(atraso)
         resp.raise_for_status()
         dados = resp.json()
         itens = sorted(dados.get("data") or [], key=lambda x: x.get("index", 0))

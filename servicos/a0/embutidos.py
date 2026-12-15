@@ -167,7 +167,11 @@ def _carregar_a2(perfil: str) -> tuple[FastAPI, Callable[[str], None]]:
         os.environ.setdefault("A2_ESTADO_API", str(Path(pasta_dados) / "api_a0.sqlite3"))
         os.environ.setdefault("INTERACOES_DB_URL", "sqlite:///" + (Path(pasta_dados) / "interacoes.db").as_posix())
         os.environ.setdefault("RAG_PASTA_BASES", str(a2_raiz / "bases_pdf"))
-        os.environ.setdefault("RAG_INDICE_LOCAL", _pasta_gravavel("", "/tmp/sinergia/a2_indice"))
+        indice_padrao = a2_raiz / "indice_local"
+        if (indice_padrao / "indice.json").exists():
+            os.environ.setdefault("RAG_INDICE_LOCAL", str(indice_padrao))
+        else:
+            os.environ.setdefault("RAG_INDICE_LOCAL", _pasta_gravavel("", "/tmp/sinergia/a2_indice"))
         mod = importlib.import_module("agente_a2.api_a0")
         app_a2 = mod.app
         app_a2.state._cartao_fn = mod.cartao

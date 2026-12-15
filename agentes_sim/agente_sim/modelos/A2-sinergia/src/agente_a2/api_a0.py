@@ -89,6 +89,24 @@ class Estado:
             bd.execute("INSERT OR REPLACE INTO cadastro VALUES (1, ?)", (token,))
         self.token = token
 
+    def _garantir_indice(self, agente) -> None:
+        from .rag.ingestao import garantir_indice_memoria
+
+        try:
+            garantir_indice_memoria(
+                agente.dep.recuperador.store,
+                agente.dep.recuperador.embedder,
+                agente.config.pasta_bases,
+            )
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Falha na auto-ingestão do índice RAG em memória: %s", exc)
+
+    def preparar(self) -> None:
+        with self.trava:
+            if self.agente is None:
+                self.agente = criar_agente_a2()
+            self._garantir_indice(self.agente)
+
     def responder(self, entrada: TarefaA0, teste: bool) -> dict:
         dados = entrada.model_dump(mode="json")
         assinatura = hashlib.sha256(json.dumps([teste, dados], sort_keys=True).encode()).hexdigest()
@@ -116,6 +134,7 @@ class Estado:
                 if self.agente is None:
                     self.agente = criar_agente_a2()
                 agente = self.agente
+            self._garantir_indice(agente)
             resultado = agente.executar(dados, origem="a0").model_dump(mode="json")
             for saida in resultado["saidas"]:
                 saida["titulo"] = "Bem-estar e orientação"
@@ -168,6 +187,7 @@ async def ciclo(app: FastAPI):
     load_dotenv(RAIZ / ".env")
     estado = Estado(Path(os.getenv("A2_ESTADO_API", str(RAIZ / "dados" / "api_a0.sqlite3"))))
     app.state.protocolo = estado
+    await run_in_threadpool(estado.preparar)
     url = os.getenv("A0_URL")
     tarefa = None
     if url:

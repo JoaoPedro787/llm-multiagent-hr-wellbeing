@@ -10,13 +10,14 @@ import hashlib
 import json
 import logging
 from dataclasses import asdict
+from datetime import date
 from pathlib import Path
 
 from .catalogo import BASES
 from .chunking import gerar_trechos
 from .embeddings import Embedder
 from .parser_pdf import ler_pdf
-from .stores import Store
+from .stores import Store, StoreMemoria
 
 log = logging.getLogger(__name__)
 
@@ -70,6 +71,31 @@ def ingerir_pasta(pasta: Path, store: Store, embedder: Embedder) -> dict[str, di
             "modelo_embedding": embedder.nome,
         }
     return relatorio
+
+
+def garantir_indice_memoria(
+    store: Store,
+    embedder: Embedder,
+    pasta_bases: Path,
+    hoje: date | None = None,
+) -> dict[str, dict] | None:
+    """Ingere os PDFs no StoreMemoria se o índice estiver vazio ou com dimensão divergente."""
+    if not isinstance(store, StoreMemoria) or not pasta_bases.exists():
+        return None
+    trechos = store.trechos_vigentes(hoje or date.today())
+    dim_divergente = any(t.embedding and len(t.embedding) != embedder.dim for t in trechos)
+    if trechos and not dim_divergente:
+        return None
+    if dim_divergente:
+        log.warning(
+            "Dimensão do índice RAG diverge de embedder.dim=%s; reingerindo %s",
+            embedder.dim,
+            pasta_bases,
+        )
+        store.limpar()
+    else:
+        log.info("Índice RAG em memória vazio; ingerindo %s", pasta_bases)
+    return ingerir_pasta(pasta_bases, store, embedder)
 
 
 def exportar_json(pasta: Path, destino: Path) -> None:

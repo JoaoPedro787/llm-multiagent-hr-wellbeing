@@ -81,6 +81,10 @@ class StoreMemoria:
             json.dumps({"versao_indice": 1, "bases": serial}, ensure_ascii=False), encoding="utf-8"
         )
 
+    def limpar(self) -> None:
+        self._ativos.clear()
+        self._gravar()
+
     # ---------- API ----------
     def salvar_documento(self, base: str, trechos: list[Trecho]) -> bool:
         """Substitui a versão ativa da base. Devolve False se o arquivo é o mesmo."""
