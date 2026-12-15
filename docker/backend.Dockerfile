@@ -42,7 +42,7 @@ RUN if [ "$BACKEND_PERFIL" = "simulado" ]; then \
       uv sync --frozen --no-dev --extra app --no-install-project && \
       uv pip install --no-cache a2wsgi flask; \
     else \
-      uv sync --frozen --no-dev --extra app --extra nuvem --no-install-project; \
+      uv sync --frozen --no-dev --extra app --extra nuvem --extra ocr --no-install-project; \
     fi
 
 RUN if [ "$BACKEND_PERFIL" = "completo" ]; then \
@@ -64,7 +64,7 @@ RUN if [ "$BACKEND_PERFIL" = "simulado" ]; then \
     elif [ "$BACKEND_PERFIL" = "completo" ]; then \
       uv sync --frozen --no-dev --extra app --extra nuvem --extra ocr; \
     else \
-      uv sync --frozen --no-dev --extra app --extra nuvem; \
+      uv sync --frozen --no-dev --extra app --extra nuvem --extra ocr; \
     fi
 
 COPY docker/backend-entrypoint.sh /usr/local/bin/backend-entrypoint.sh

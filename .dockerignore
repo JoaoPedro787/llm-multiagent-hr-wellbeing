@@ -6,7 +6,6 @@
 .env
 agentes_sim/.env
 dados
-agentes_sim/agente_sim/modelos/A2-sinergia
 agentes_sim/agente_sim/modelos/A2-backup
 
 # Credenciais locais da pilha de observabilidade
